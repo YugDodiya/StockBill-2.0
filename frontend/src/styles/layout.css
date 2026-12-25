@@ -1,0 +1,277 @@
+/* App shell, Sidebar, Header, Modal, Mobile tab bar */
+.app {
+  min-height: 100vh;
+  display: flex;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* Sidebar */
+.side {
+  width: 232px;
+  flex: none;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.side-inner {
+  position: sticky;
+  top: 0;
+  max-height: 100vh;
+  overflow-y: auto;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Brand Logo */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 17px;
+  padding: 4px 8px 12px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: block;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.brand-text small {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  opacity: 0.72;
+}
+
+.brand.big {
+  font-size: 26px;
+  gap: 14px;
+}
+
+.brand.big .brand-mark {
+  width: 52px;
+  height: 52px;
+}
+
+.brand.big .brand-text small {
+  font-size: 13px;
+}
+
+/* Sidebar nav links */
+.group {
+  font-size: 12px;
+  color: var(--mute);
+  padding: 14px 10px 4px;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--r1);
+  background: transparent;
+  color: var(--mute);
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.nav:hover {
+  background: var(--sunken);
+  color: var(--ink);
+}
+
+.nav.on {
+  background: var(--pri-soft);
+  color: var(--pri);
+  font-weight: 700;
+}
+
+.side-user {
+  margin-top: 14px;
+  padding: 12px 8px 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Right side body */
+.body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Sticky top header */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 28px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.search {
+  flex: 0 1 340px;
+  justify-content: space-between;
+  color: var(--mute);
+  font-weight: 400;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* Main page container */
+.page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 28px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Modal overlay */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(10, 18, 18, 0.45);
+  display: flex;
+  animation: fadeIn 0.18s;
+}
+
+.modal {
+  margin: 96px auto auto;
+  width: min(520px, calc(100% - 32px));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r3);
+  box-shadow: var(--e2);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: pop 0.2s ease-out;
+}
+
+.jump-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 4px;
+}
+
+.modal-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+/* Mobile bottom bar (hidden on desktop) */
+.tabbar {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .side,
+  .hide-s {
+    display: none !important;
+  }
+
+  .top {
+    padding: 8px 14px;
+  }
+
+  .search {
+    flex: 1;
+  }
+
+  .page {
+    padding: 16px 14px 96px;
+  }
+
+  .tabbar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    padding: 4px;
+  }
+
+  .tabbar a,
+  .tabbar button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border: 0;
+    background: transparent;
+    color: var(--mute);
+    font-size: 11px;
+    font-weight: 600;
+    min-height: 52px;
+    border-radius: var(--r1);
+    text-decoration: none;
+  }
+
+  .tabbar a.on,
+  .tabbar button.on {
+    color: var(--pri);
+    background: var(--pri-soft);
+  }
+}
+
+@media print {
+  .side,
+  .top,
+  .tabbar,
+  .noprint {
+    display: none !important;
+  }
+
+  .app {
+    background: #ffffff;
+  }
+
+  .page {
+    padding: 0;
+  }
+}
