@@ -1,11 +1,12 @@
 import DataTable from '../components/DataTable';
 
-// Signed-in user's account profile page.
+// Signed-in user's account profile page showing their assigned branch.
 function ProfilePage({ user, shop }) {
   const rows = [
     { key: 'name', cells: ['Name', user.name] },
-    { key: 'email', cells: ['Email', user.email] },
+    { key: 'email', cells: ['Email (Login ID)', user.email] },
     { key: 'role', cells: ['Role', user.role] },
+    { key: 'branch', cells: ['Branch / Shop', shop.name] },
   ];
 
   return (
@@ -13,7 +14,7 @@ function ProfilePage({ user, shop }) {
       <div className="head">
         <div>
           <h1>Profile</h1>
-          <p className="mute small">{shop.name}, sample data</p>
+          <p className="mute small">{shop.name}</p>
         </div>
       </div>
 

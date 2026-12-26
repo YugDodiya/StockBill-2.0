@@ -46,7 +46,7 @@ function SuppliersPage({ suppliers, purchases, shop, onAddSupplier }) {
       <div className="head">
         <div>
           <h1>Suppliers</h1>
-          <p className="mute small">{shop.name}, sample data</p>
+          <p className="mute small">{shop.name}</p>
         </div>
         <button type="button" className="btn pri" onClick={openAdd}>
           + Add supplier

@@ -62,7 +62,7 @@ function ReportsPage({ products, invoices, expenses, shop }) {
       <div className="head">
         <div>
           <h1>Reports</h1>
-          <p className="mute small">{shop.name}, sample data</p>
+          <p className="mute small">{shop.name}</p>
         </div>
       </div>
 

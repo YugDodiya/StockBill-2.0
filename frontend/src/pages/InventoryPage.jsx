@@ -73,7 +73,7 @@ function InventoryPage({ products, shop, onAdjustStock }) {
       <div className="head">
         <div>
           <h1>Inventory</h1>
-          <p className="mute small">{shop.name}, sample data</p>
+          <p className="mute small">{shop.name}</p>
         </div>
       </div>
 

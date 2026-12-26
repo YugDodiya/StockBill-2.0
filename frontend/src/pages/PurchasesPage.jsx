@@ -12,9 +12,12 @@ function PurchasesPage({ purchases, suppliers, products, shop, onAddPurchase }) 
   const activeProducts = products.filter((p) => p.active);
 
   function openAdd() {
+    if (suppliers.length === 0 || activeProducts.length === 0) {
+      return;
+    }
     setValues({
-      supplier: suppliers[0] ? suppliers[0].name : '',
-      product: activeProducts[0] ? String(activeProducts[0].id) : '',
+      supplier: suppliers[0].name,
+      product: String(activeProducts[0].id),
       qty: '',
       cost: '',
     });
@@ -53,12 +56,23 @@ function PurchasesPage({ purchases, suppliers, products, shop, onAddPurchase }) 
       <div className="head">
         <div>
           <h1>Purchases</h1>
-          <p className="mute small">{shop.name}, sample data</p>
+          <p className="mute small">{shop.name}</p>
         </div>
-        <button type="button" className="btn pri" onClick={openAdd}>
+        <button
+          type="button"
+          className="btn pri"
+          disabled={suppliers.length === 0 || activeProducts.length === 0}
+          onClick={openAdd}
+        >
           + New purchase
         </button>
       </div>
+
+      {(suppliers.length === 0 || activeProducts.length === 0) && (
+        <div className="alert" role="status">
+          Add at least one supplier and one active product before recording a purchase.
+        </div>
+      )}
 
       <DataTable
         title="Purchase history"

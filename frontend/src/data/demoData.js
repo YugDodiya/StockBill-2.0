@@ -1,7 +1,8 @@
-// Demo data copied from the design reference.
+// Starter categories and mobile-shop products created per branch (strictly isolated by branchId).
+// Demo admin and demo staff accounts are NOT included — users register and sign in with their own credentials.
 // All money values are stored in integer PAISE (rupees * 100).
 
-export const INITIAL_CATS = [
+export const DEFAULT_CATS = [
   'Mobiles',
   'Audio',
   'Chargers',
@@ -11,7 +12,7 @@ export const INITIAL_CATS = [
 ];
 
 // [name, sku, catIndex, costRupees, priceRupees, stock, min]
-const RAW_PRODUCTS = [
+const RAW_STARTER_PRODUCTS = [
   ['Nova 5G 128GB', 'MOB-NV5', 0, 10500, 13999, 8, 3],
   ['Nova Lite 64GB', 'MOB-NVL', 0, 6200, 7999, 12, 4],
   ['Orbit Max 256GB', 'MOB-ORB', 0, 17500, 22999, 4, 2],
@@ -38,175 +39,31 @@ const RAW_PRODUCTS = [
   ['Memory Card 128GB', 'ACC-SD128', 5, 520, 899, 13, 5],
 ];
 
-export const INITIAL_PRODUCTS = RAW_PRODUCTS.map((r, i) => ({
-  id: i + 1,
-  name: r[0],
-  sku: r[1],
-  cat: INITIAL_CATS[r[2]],
-  cost: r[3] * 100,
-  price: r[4] * 100,
-  stock: r[5],
-  min: r[6],
-  rate: 18,
-  active: true,
-}));
-
-function makeInvoice(date, cust, pairs, disc, method, by, dueRupees = 0) {
-  const items = pairs.map(([id, qty]) => {
-    const p = INITIAL_PRODUCTS[id - 1];
-    return {
-      id,
-      name: p.name,
-      sku: p.sku,
-      qty,
-      price: p.price,
-      cost: p.cost,
-      rate: p.rate,
-    };
-  });
-  const sub = items.reduce((sum, l) => sum + l.price * l.qty, 0);
-  const total = Math.round(sub - (sub * disc) / 100);
-  const due = dueRupees * 100;
+export function createNewBranch(id, shopName, address = '') {
   return {
-    no: '',
-    date,
-    cust,
-    items,
-    disc,
-    total,
-    paid: total - due,
-    method,
-    by,
-    status: 'ACTIVE',
+    id,
+    name: shopName.trim(),
+    address: address.trim(),
+    gstin: '',
+    prefix: 'INV/2627/',
+    tax: '18',
+    cats: [...DEFAULT_CATS],
   };
 }
 
-function buildInitialInvoices() {
-  const list = [
-    makeInvoice('2026-12-23', 'Kiran Patel', [[9, 1], [6, 1]], 0, 'UPI', 'Kiran (Staff)'),
-    makeInvoice('2026-12-23', 'Walk-in', [[21, 2], [22, 1]], 0, 'Cash', 'Ramesh'),
-    makeInvoice('2026-12-22', 'Meera Shah', [[1, 1]], 5, 'Card', 'Ramesh', 800),
-    makeInvoice('2026-12-21', 'Amit Joshi', [[7, 2], [12, 1]], 0, 'UPI', 'Kiran (Staff)', 1000),
-    makeInvoice('2026-12-20', 'Walk-in', [[2, 1], [21, 1]], 0, 'Cash', 'Kiran (Staff)'),
-    makeInvoice('2026-12-19', 'Priya Desai', [[3, 1]], 2, 'Card', 'Ramesh', 5000),
-    makeInvoice('2026-12-18', 'Walk-in', [[17, 1], [18, 1]], 10, 'Cash', 'Ramesh'),
-    makeInvoice('2026-12-17', 'Amit Joshi', [[10, 2], [14, 2]], 0, 'UPI', 'Kiran (Staff)'),
-    makeInvoice('2026-12-12', 'Meera Shah', [[20, 1], [19, 3]], 0, 'UPI', 'Ramesh'),
-    makeInvoice('2026-12-03', 'Walk-in', [[8, 2]], 0, 'Cash', 'Ramesh'),
-  ];
-
-  // Sample bills for other December days so the monthly sales chart is full.
-  const extraDays = [
-    [1, [[2, 1], [9, 1]]],
-    [2, [[5, 2]]],
-    [4, [[13, 1], [8, 1]]],
-    [5, [[3, 1], [6, 2]]],
-    [6, [[1, 1]]],
-    [7, [[11, 2]]],
-    [8, [[15, 1]]],
-    [9, [[7, 1], [10, 3]]],
-    [10, [[4, 1]]],
-    [11, [[16, 2]]],
-    [13, [[2, 1], [5, 1]]],
-    [14, [[12, 2]]],
-    [15, [[18, 1], [9, 2]]],
-    [16, [[20, 1], [14, 3]]],
-  ];
-
-  const methods = ['UPI', 'Cash', 'Card'];
-  extraDays.forEach(([day, pairs], i) => {
-    const date = '2026-12-' + String(day).padStart(2, '0');
-    const by = i % 2 ? 'Ramesh' : 'Kiran (Staff)';
-    list.push(makeInvoice(date, 'Walk-in', pairs, 0, methods[i % 3], by));
-  });
-
-  // Sort newest first and assign sequential invoice numbers.
-  list.sort((a, b) => b.date.localeCompare(a.date));
-  list.forEach((inv, i) => {
-    inv.no = 'INV/2627/' + String(list.length - i).padStart(5, '0');
-  });
-
-  // Assign sample 15-digit IMEI numbers to every sold mobile handset.
-  let serial = 100;
-  list
-    .slice()
-    .reverse()
-    .forEach((inv) => {
-      inv.items.forEach((line) => {
-        if (INITIAL_PRODUCTS[line.id - 1].cat === 'Mobiles') {
-          line.imei = Array.from(
-            { length: line.qty },
-            () => '35000000000' + String(++serial).padStart(4, '0')
-          );
-        }
-      });
-    });
-
-  return list;
+// Creates a fresh branch-isolated copy of the 24 starter products with unique IDs.
+export function createStarterProducts(branchId, startId = 1, taxRate = 18) {
+  return RAW_STARTER_PRODUCTS.map((r, i) => ({
+    id: startId + i,
+    branchId,
+    name: r[0],
+    sku: r[1],
+    cat: DEFAULT_CATS[r[2]],
+    cost: r[3] * 100,
+    price: r[4] * 100,
+    stock: r[5],
+    min: r[6],
+    rate: Number(taxRate) || 18,
+    active: true,
+  }));
 }
-
-export const INITIAL_INVOICES = buildInitialInvoices();
-
-export const INITIAL_CUSTOMERS = [
-  { name: 'Kiran Patel', phone: '98250 00001', city: 'Vadodara' },
-  { name: 'Meera Shah', phone: '98250 00002', city: 'Anand' },
-  { name: 'Amit Joshi', phone: '98250 00003', city: 'Vadodara' },
-  { name: 'Priya Desai', phone: '98250 00004', city: 'Surat' },
-];
-
-export const INITIAL_SUPPLIERS = [
-  { name: 'Shree Telecom', phone: '98980 00011', city: 'Ahmedabad' },
-  { name: 'Gujarat Accessories Hub', phone: '98980 00012', city: 'Vadodara' },
-  { name: 'Metro Distributors', phone: '98980 00013', city: 'Surat' },
-];
-
-export const INITIAL_PURCHASES = [
-  {
-    date: '2026-12-20',
-    supplier: 'Gujarat Accessories Hub',
-    product: 'Tempered Glass',
-    qty: 40,
-    cost: 4000, // ₹40
-  },
-];
-
-export const INITIAL_HISTORY = [
-  {
-    date: '2026-12-20',
-    product: 'Tempered Glass',
-    type: 'PURCHASE',
-    change: 40,
-    after: 63,
-    by: 'Ramesh',
-    note: 'Gujarat Accessories Hub',
-  },
-  {
-    date: '2026-12-19',
-    product: 'Charger 20W',
-    type: 'ADJUSTMENT',
-    change: -1,
-    after: 4,
-    by: 'Ramesh',
-    note: 'Damaged',
-  },
-];
-
-export const INITIAL_EXPENSES = [
-  { date: '2026-12-18', type: 'Other', amount: 45000, note: 'Tea and cleaning' },
-  { date: '2026-12-10', type: 'Electricity', amount: 185000, note: 'November bill' },
-  { date: '2026-12-05', type: 'Salary', amount: 600000, note: 'Kiran' },
-  { date: '2026-12-01', type: 'Rent', amount: 800000, note: 'Shop rent' },
-];
-
-export const INITIAL_STAFF = [
-  { name: 'Ramesh', email: 'admin@demo.com', role: 'Admin', active: true },
-  { name: 'Kiran', email: 'staff@demo.com', role: 'Staff', active: true },
-];
-
-export const INITIAL_SHOP = {
-  name: 'Ramesh Mobile Shop',
-  address: 'Station Road, Vadodara, Gujarat',
-  gstin: '[YOUR GSTIN]',
-  prefix: 'INV/2627/',
-  tax: '18',
-};

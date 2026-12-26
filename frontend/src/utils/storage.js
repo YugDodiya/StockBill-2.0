@@ -1,0 +1,25 @@
+// Simple localStorage helpers so registered branches, accounts, and data stay saved across refreshes.
+const STORAGE_PREFIX = 'stockbill_mb_v1_';
+
+export function loadSaved(key, fallback) {
+  try {
+    const raw = localStorage.getItem(STORAGE_PREFIX + key);
+    if (!raw) return fallback;
+    return JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
+export function saveData(key, value) {
+  try {
+    localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota or private browsing errors.
+  }
+}
+
+// Generate a short unique string id for branches, users, and records.
+export function makeId(prefix = 'id') {
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+}

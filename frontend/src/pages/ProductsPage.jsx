@@ -14,6 +14,7 @@ function ProductsPage({
   onSaveProduct,
   onToggleProduct,
   onImportProducts,
+  onLoadStarterProducts,
 }) {
   const isAdmin = user.role === 'Admin';
   const [query, setQuery] = useState('');
@@ -145,7 +146,7 @@ function ProductsPage({
       <div className="head">
         <div>
           <h1>Products</h1>
-          <p className="mute small">{shop.name}, sample data</p>
+          <p className="mute small">{shop.name}</p>
         </div>
 
         {isAdmin && (
@@ -160,6 +161,15 @@ function ProductsPage({
             >
               Import CSV
             </button>
+            {products.length === 0 && onLoadStarterProducts && (
+              <button
+                type="button"
+                className="btn"
+                onClick={onLoadStarterProducts}
+              >
+                Load starter products (24)
+              </button>
+            )}
           </div>
         )}
       </div>

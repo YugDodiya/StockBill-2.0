@@ -42,7 +42,7 @@ function SettingsPage({ shop, onSaveShop }) {
       <div className="head">
         <div>
           <h1>Settings</h1>
-          <p className="mute small">{shop.name}, sample data</p>
+          <p className="mute small">{shop.name}</p>
         </div>
         <button type="button" className="btn pri" onClick={openEdit}>
           Edit settings

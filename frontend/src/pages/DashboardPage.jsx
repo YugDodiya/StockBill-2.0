@@ -7,7 +7,7 @@ import { TODAY, getInvoiceDue, sumSales } from '../utils/billing';
 import { tallySales, tallyUnitsSold } from '../utils/tallies';
 
 // Admin overview dashboard matching design-reference.html.
-function DashboardPage({ products, invoices, customers }) {
+function DashboardPage({ products, invoices, customers, shop }) {
   const navigate = useNavigate();
   const [chartRange, setChartRange] = useState('Month');
   const [topMode, setTopMode] = useState('Value');
@@ -77,7 +77,7 @@ function DashboardPage({ products, invoices, customers }) {
         <div>
           <h1>Dashboard</h1>
           <p className="mute small">
-            Wednesday, 23 December. {activeProducts.length} products,{' '}
+            {shop ? `${shop.name} · ` : ''}{activeProducts.length} products,{' '}
             {customers.length} customers, {liveInvoices.length} active bills.
           </p>
         </div>

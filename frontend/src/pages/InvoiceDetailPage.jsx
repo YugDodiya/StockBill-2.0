@@ -176,6 +176,7 @@ function InvoiceDetailPage({ user, invoices, shop, customers, onCancelBill }) {
         title={`Cancel bill ${inv.no}?`}
         message="The items go back into stock. The bill stays in the list, marked as cancelled. This cannot be undone."
         confirmLabel="Cancel bill"
+        cancelLabel="Keep bill"
         onCancel={() => setConfirmOpen(false)}
         onConfirm={() => {
           onCancelBill(inv.no);

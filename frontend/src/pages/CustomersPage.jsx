@@ -53,7 +53,7 @@ function CustomersPage({ customers, invoices, shop, onAddCustomer }) {
       <div className="head">
         <div>
           <h1>Customers</h1>
-          <p className="mute small">{shop.name}, sample data</p>
+          <p className="mute small">{shop.name}</p>
         </div>
         <button type="button" className="btn pri" onClick={openAdd}>
           + Add customer

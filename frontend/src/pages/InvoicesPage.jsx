@@ -12,7 +12,12 @@ function InvoicesPage({ user, invoices, shop }) {
   const [filter, setFilter] = useState('All');
 
   const visible = invoices
-    .filter((inv) => isAdmin || inv.by.includes('Staff'))
+    .filter(
+      (inv) =>
+        isAdmin ||
+        inv.byUserId === user.id ||
+        (!inv.byUserId && inv.by.includes('Staff'))
+    )
     .filter((inv) =>
       (inv.no + inv.cust + inv.date).toLowerCase().includes(query.toLowerCase())
     )
@@ -55,7 +60,7 @@ function InvoicesPage({ user, invoices, shop }) {
       <div className="head">
         <div>
           <h1>Invoices</h1>
-          <p className="mute small">{shop.name}, sample data</p>
+          <p className="mute small">{shop.name}</p>
         </div>
       </div>
 

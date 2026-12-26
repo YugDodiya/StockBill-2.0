@@ -109,7 +109,7 @@ function LedgerPage({ customers, invoices, payments, shop, onReceivePayment }) {
       <div className="head">
         <div>
           <h1>Customer ledger</h1>
-          <p className="mute small">{shop.name}, sample data</p>
+          <p className="mute small">{shop.name}</p>
         </div>
       </div>
 

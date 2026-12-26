@@ -51,7 +51,7 @@ function ExpensesPage({ expenses, invoices, shop, onAddExpense }) {
       <div className="head">
         <div>
           <h1>Expenses</h1>
-          <p className="mute small">{shop.name}, sample data</p>
+          <p className="mute small">{shop.name}</p>
         </div>
         <button type="button" className="btn pri" onClick={openAdd}>
           + Add expense

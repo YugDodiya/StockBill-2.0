@@ -5,7 +5,7 @@ import { NAV_GROUPS, canAccessPage, getNavItemByKey } from '../data/navItems';
 
 // Sticky left sidebar shown on desktop screens (> 860px).
 // Hides Admin-only pages and empty groups when signed in as Staff.
-function Sidebar({ user, onLogout }) {
+function Sidebar({ user, shop, onLogout }) {
   return (
     <aside className="side">
       <div className="side-inner">
@@ -40,9 +40,11 @@ function Sidebar({ user, onLogout }) {
         </nav>
 
         <div className="side-user">
-          <div>
+          <div style={{ minWidth: 0 }}>
             <b>{user.name}</b>
-            <div className="small mute">{user.role}</div>
+            <div className="small mute">
+              {user.role} · {shop ? shop.name : ''}
+            </div>
           </div>
           <button type="button" className="btn sm ghost" onClick={onLogout}>
             Log out

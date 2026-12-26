@@ -1,5 +1,13 @@
-// Confirmation modal used before cancelling a bill.
-function ConfirmModal({ isOpen, title, message, confirmLabel, onConfirm, onCancel }) {
+// Reusable confirmation modal (e.g. cancelling a bill or deleting a staff account).
+function ConfirmModal({
+  isOpen,
+  title,
+  message,
+  confirmLabel = 'Confirm',
+  cancelLabel = 'Cancel',
+  onConfirm,
+  onCancel,
+}) {
   if (!isOpen) return null;
 
   return (
@@ -14,7 +22,7 @@ function ConfirmModal({ isOpen, title, message, confirmLabel, onConfirm, onCance
         <p className="mute">{message}</p>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           <button type="button" className="btn" onClick={onCancel}>
-            Keep bill
+            {cancelLabel}
           </button>
           <button type="button" className="btn danger" onClick={onConfirm}>
             {confirmLabel}

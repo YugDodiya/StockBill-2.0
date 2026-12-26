@@ -13,6 +13,7 @@ function BillingPage({
   shop,
   user,
   onSaveBill,
+  onLoadStarterProducts,
 }) {
   const navigate = useNavigate();
 
@@ -246,7 +247,7 @@ function BillingPage({
       ...(imeiMap[line.id] ? { imei: imeiMap[line.id] } : {}),
     }));
 
-    const billedBy = user.role === 'Staff' ? 'Kiran (Staff)' : 'Ramesh';
+    const billedBy = user.role === 'Staff' ? `${user.name} (Staff)` : user.name;
 
     setTimeout(() => {
       onSaveBill({
@@ -283,13 +284,15 @@ function BillingPage({
           <button type="button" className="btn" onClick={() => scanAdd(scan)}>
             Add item
           </button>
-          <button
-            type="button"
-            className="btn ghost"
-            onClick={() => scanAdd(getBarcode(22))}
-          >
-            Demo scan
-          </button>
+          {activeProducts.length > 0 && (
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={() => scanAdd(getBarcode(activeProducts[0].id))}
+            >
+              Demo scan
+            </button>
+          )}
         </div>
 
         <input
@@ -362,8 +365,22 @@ function BillingPage({
           <div className="card empty">
             <b>No product found</b>
             <div className="small mute">
-              Check the spelling or pick another category.
+              {activeProducts.length === 0
+                ? 'This branch has no products yet. Add products or load the 24 starter items.'
+                : 'Check the spelling or pick another category.'}
             </div>
+            {activeProducts.length === 0 &&
+              user.role === 'Admin' &&
+              onLoadStarterProducts && (
+                <button
+                  type="button"
+                  className="btn pri"
+                  style={{ marginTop: 8 }}
+                  onClick={onLoadStarterProducts}
+                >
+                  Load starter products (24)
+                </button>
+              )}
           </div>
         )}
       </div>

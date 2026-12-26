@@ -49,7 +49,7 @@ function CategoriesPage({ cats, products, shop, onSaveCategory, onDeleteCategory
       <div className="head">
         <div>
           <h1>Categories</h1>
-          <p className="mute small">{shop.name}, sample data</p>
+          <p className="mute small">{shop.name}</p>
         </div>
         <button type="button" className="btn pri" onClick={openAdd}>
           + Add category
