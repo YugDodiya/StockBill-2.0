@@ -1,11 +1,16 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import Icon from './Icon';
-import { ADMIN_TAB_KEYS, getNavItemByKey } from '../data/navItems';
+import {
+  ADMIN_TAB_KEYS,
+  STAFF_TAB_KEYS,
+  getNavItemByKey,
+} from '../data/navItems';
 
 // Fixed bottom navigation bar shown only on phone/tablet screens (<= 860px).
-function BottomTabBar({ onOpenMore }) {
+function BottomTabBar({ user, onOpenMore }) {
   const location = useLocation();
-  const tabItems = ADMIN_TAB_KEYS.map((key) => getNavItemByKey(key));
+  const keys = user.role === 'Admin' ? ADMIN_TAB_KEYS : STAFF_TAB_KEYS;
+  const tabItems = keys.map((key) => getNavItemByKey(key));
   const isOnTab = tabItems.some((item) =>
     location.pathname.startsWith(item.path)
   );

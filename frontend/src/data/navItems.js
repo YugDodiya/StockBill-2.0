@@ -1,4 +1,4 @@
-// Single source of truth for sidebar groups, routes, and SVG icon paths.
+// Single source of truth for sidebar groups, routes, role permissions, and SVG icon paths.
 export const ICON_PATHS = {
   dashboard: 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z',
   reports: 'M5 20V10M12 20V4M19 20v-7',
@@ -20,27 +20,38 @@ export const ICON_PATHS = {
   profile: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 12a3 3 0 100-6 3 3 0 000 6zM6.5 18a6 6 0 0111 0',
   more: 'M4 6h16M4 12h16M4 18h16',
   empty: 'M3 12h5l2 3h4l2-3h5M5 5h14l2 7v7H3v-7z',
+  check: 'M5 13l4 4L19 7',
 };
 
+// Category tile icons used on the Billing page.
+export const CATEGORY_ICONS = [
+  'M8 3h8v18H8zM11 18h2',
+  'M4 14v-2a8 8 0 0116 0v2M4 14h3v5H4zM17 14h3v5h-3z',
+  'M13 3L5 14h6l-1 7 8-11h-6z',
+  'M7 3v5M11 3v5M5 8h8v4a4 4 0 01-8 0zM9 16v2a3 3 0 006 0v-3',
+  'M3 5h18v11H3zM8 20h8M12 16v4',
+  'M6 4h12v16H6zM9 8h6',
+];
+
 export const NAV_ITEMS = [
-  { key: 'dashboard', path: '/dashboard', label: 'Dashboard', shortLabel: 'Home', step: 9 },
-  { key: 'reports', path: '/reports', label: 'Reports', step: 9 },
-  { key: 'billing', path: '/billing', label: 'Billing', step: 4 },
-  { key: 'invoices', path: '/invoices', label: 'Invoices', step: 5 },
-  { key: 'returns', path: '/returns', label: 'Sales return', step: 8 },
-  { key: 'imei', path: '/imei', label: 'IMEI & warranty', shortLabel: 'IMEI', step: 8 },
-  { key: 'products', path: '/products', label: 'Products', step: 3 },
-  { key: 'categories', path: '/categories', label: 'Categories', step: 3 },
-  { key: 'inventory', path: '/inventory', label: 'Inventory', step: 7 },
-  { key: 'history', path: '/history', label: 'Stock history', step: 7 },
-  { key: 'purchases', path: '/purchases', label: 'Purchases', step: 7 },
-  { key: 'suppliers', path: '/suppliers', label: 'Suppliers', step: 7 },
-  { key: 'customers', path: '/customers', label: 'Customers', step: 6 },
-  { key: 'ledger', path: '/ledger', label: 'Customer ledger', shortLabel: 'Ledger', step: 6 },
-  { key: 'expenses', path: '/expenses', label: 'Expenses', step: 8 },
-  { key: 'staff', path: '/staff', label: 'Staff', step: 10 },
-  { key: 'settings', path: '/settings', label: 'Settings', step: 10 },
-  { key: 'profile', path: '/profile', label: 'Profile', step: 10 },
+  { key: 'dashboard', path: '/dashboard', label: 'Dashboard', shortLabel: 'Home' },
+  { key: 'reports', path: '/reports', label: 'Reports' },
+  { key: 'billing', path: '/billing', label: 'Billing' },
+  { key: 'invoices', path: '/invoices', label: 'Invoices' },
+  { key: 'returns', path: '/returns', label: 'Sales return' },
+  { key: 'imei', path: '/imei', label: 'IMEI & warranty', shortLabel: 'IMEI' },
+  { key: 'products', path: '/products', label: 'Products' },
+  { key: 'categories', path: '/categories', label: 'Categories' },
+  { key: 'inventory', path: '/inventory', label: 'Inventory' },
+  { key: 'history', path: '/history', label: 'Stock history' },
+  { key: 'purchases', path: '/purchases', label: 'Purchases' },
+  { key: 'suppliers', path: '/suppliers', label: 'Suppliers' },
+  { key: 'customers', path: '/customers', label: 'Customers' },
+  { key: 'ledger', path: '/ledger', label: 'Customer ledger', shortLabel: 'Ledger' },
+  { key: 'expenses', path: '/expenses', label: 'Expenses' },
+  { key: 'staff', path: '/staff', label: 'Staff' },
+  { key: 'settings', path: '/settings', label: 'Settings' },
+  { key: 'profile', path: '/profile', label: 'Profile' },
 ];
 
 export const NAV_GROUPS = [
@@ -51,9 +62,23 @@ export const NAV_GROUPS = [
   { title: 'Shop', keys: ['staff', 'settings', 'profile'] },
 ];
 
-// Bottom bar tab keys shown on mobile (<= 860px)
+export const STAFF_ALLOWED_PAGES = [
+  'billing',
+  'invoices',
+  'products',
+  'customers',
+  'imei',
+  'profile',
+];
+
 export const ADMIN_TAB_KEYS = ['dashboard', 'billing', 'products', 'ledger'];
+export const STAFF_TAB_KEYS = ['billing', 'invoices', 'products', 'imei'];
 
 export function getNavItemByKey(key) {
   return NAV_ITEMS.find((item) => item.key === key);
+}
+
+export function canAccessPage(role, key) {
+  if (role === 'Admin') return true;
+  return STAFF_ALLOWED_PAGES.includes(key);
 }

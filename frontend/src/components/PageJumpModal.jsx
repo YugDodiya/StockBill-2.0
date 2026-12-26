@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { NAV_ITEMS } from '../data/navItems';
+import { NAV_ITEMS, canAccessPage } from '../data/navItems';
 
 // Quick page switcher modal opened by "Search pages", Ctrl+K, or mobile "More".
 function PageJumpModal({ isOpen, user, onClose, onLogout }) {
@@ -9,8 +9,10 @@ function PageJumpModal({ isOpen, user, onClose, onLogout }) {
 
   if (!isOpen) return null;
 
-  const matches = NAV_ITEMS.filter((item) =>
-    item.label.toLowerCase().includes(query.trim().toLowerCase())
+  const matches = NAV_ITEMS.filter(
+    (item) =>
+      canAccessPage(user.role, item.key) &&
+      item.label.toLowerCase().includes(query.trim().toLowerCase())
   );
 
   function goToPage(path) {
