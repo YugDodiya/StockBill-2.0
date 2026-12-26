@@ -3,7 +3,7 @@ import Logo from '../components/Logo';
 
 // Split-screen Sign in & Register branch page.
 // Demo admin and demo staff buttons have been removed — all users sign in with registered email & password.
-function LoginPage({ onLogin, onRegister, error, clearError }) {
+function LoginPage({ onLogin, onRegister, error, clearError, theme, onToggleTheme }) {
   const [mode, setMode] = useState('login'); // 'login' | 'register'
 
   // Login fields
@@ -93,6 +93,15 @@ function LoginPage({ onLogin, onRegister, error, clearError }) {
       </section>
 
       <section className="login-pane">
+        {onToggleTheme && (
+          <button
+            type="button"
+            className="btn sm ghost login-theme-btn"
+            onClick={onToggleTheme}
+          >
+            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          </button>
+        )}
         <div className="login-card fade">
           <Logo className="m-brand" />
 

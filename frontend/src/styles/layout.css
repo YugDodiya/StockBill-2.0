@@ -267,8 +267,12 @@
     display: none !important;
   }
 
+  :root,
+  :root[data-theme='dark'],
+  body,
   .app {
-    background: #ffffff;
+    background: #FFFFFF !important;
+    color: #14201F !important;
   }
 
   .page {

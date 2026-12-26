@@ -28,6 +28,30 @@
   --e2: 0 12px 32px rgba(20, 32, 31, 0.14);
 }
 
+/* Dark theme tokens matching design-reference.html */
+:root[data-theme='dark'] {
+  --bg: #0F1414;
+  --surface: #161D1D;
+  --sunken: #1D2626;
+  --line: #283333;
+  --line2: #3A4848;
+  --ink: #E7EEED;
+  --mute: #97A8A7;
+  --pri: #58BCCD;
+  --pri-h: #7CCEDB;
+  --on-pri: #06262C;
+  --pri-soft: #16343A;
+
+  --good: #53C794;
+  --good-soft: #14332A;
+  --warn: #E3A857;
+  --warn-soft: #352B1A;
+  --bad: #F0838C;
+  --bad-soft: #3A1F23;
+
+  --e2: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
 *,
 *::before,
 *::after {

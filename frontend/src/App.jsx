@@ -38,13 +38,28 @@ import { formatRupees, rupeesToPaise } from './utils/money';
 import { loadSaved, makeId, saveData } from './utils/storage';
 
 // Shared layout shell for all signed-in pages.
-function AppLayout({ user, shop, onLogout, jumpOpen, setJumpOpen, toast, onCloseToast, children }) {
+function AppLayout({
+  user,
+  shop,
+  theme,
+  onToggleTheme,
+  onLogout,
+  jumpOpen,
+  setJumpOpen,
+  toast,
+  onCloseToast,
+  children,
+}) {
   return (
     <div className="app">
       <Sidebar user={user} shop={shop} onLogout={onLogout} />
 
       <div className="body">
-        <Header onOpenSearch={() => setJumpOpen(true)} />
+        <Header
+          onOpenSearch={() => setJumpOpen(true)}
+          theme={theme}
+          onToggleTheme={onToggleTheme}
+        />
         <main className="page">{children}</main>
       </div>
 
@@ -92,9 +107,20 @@ function App() {
   const [payments, setPayments] = useState(() => loadSaved('payments', []));
   const [expenses, setExpenses] = useState(() => loadSaved('expenses', []));
 
+  const [theme, setTheme] = useState(() => loadSaved('theme', 'light'));
   const [loginError, setLoginError] = useState('');
   const [jumpOpen, setJumpOpen] = useState(false);
   const [toast, setToast] = useState('');
+
+  // Apply and persist light/dark theme.
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    saveData('theme', theme);
+  }, [theme]);
+
+  function handleToggleTheme() {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }
 
   // Persist changes to localStorage whenever state updates.
   useEffect(() => { saveData('branches', branches); }, [branches]);
@@ -676,6 +702,8 @@ function App() {
   const layoutProps = {
     user,
     shop: activeShop,
+    theme,
+    onToggleTheme: handleToggleTheme,
     onLogout: handleLogout,
     jumpOpen,
     setJumpOpen,
@@ -697,6 +725,8 @@ function App() {
                 onRegister={handleRegister}
                 error={loginError}
                 clearError={() => setLoginError('')}
+                theme={theme}
+                onToggleTheme={handleToggleTheme}
               />
             )
           }

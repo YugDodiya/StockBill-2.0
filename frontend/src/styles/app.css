@@ -37,6 +37,14 @@
   align-items: center;
   justify-content: center;
   padding: 32px;
+  position: relative;
+  background: var(--bg);
+}
+
+.login-theme-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
 }
 
 .login-card {
@@ -456,6 +464,7 @@ tbody tr:last-child td {
   color: var(--pri);
 }
 
+/* Keep receipt and printable tax invoice crisp white paper even in dark mode */
 .receipt {
   flex: 1 1 340px;
   position: sticky;
@@ -463,7 +472,21 @@ tbody tr:last-child td {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  --surface: #FFFFFF;
+  --sunken: #F3F6F6;
+  --line: #E1E7E7;
+  --line2: #C9D3D3;
+  --ink: #14201F;
+  --mute: #5A6867;
+  --pri: #0E5E6F;
+  --pri-h: #0A4956;
+  --on-pri: #FFFFFF;
+  --pri-soft: #E3F0F2;
+  --good: #0F7A50;
+  --bad: #B4232F;
+  --bad-soft: #FBE9EA;
   background: #FFFFFF;
+  color: var(--ink);
 }
 
 .cart-list {
@@ -519,6 +542,11 @@ tbody tr:last-child td {
 }
 
 .paper {
+  --surface: #FFFFFF;
+  --sunken: #F3F6F6;
+  --line: #E1E7E7;
+  --ink: #14201F;
+  --mute: #5A6867;
   background: #FFFFFF;
   color: var(--ink);
   padding: 32px;
