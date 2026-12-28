@@ -1,12 +1,13 @@
 import { formatRupees } from '../utils/money';
+import { getCurrentMonthInfo } from '../utils/billing';
 
 const DONUT_COLORS = [
-  '#0E6F7E',
-  '#6FB3BD',
-  '#C8741A',
-  '#E6B877',
-  '#5B6B7A',
-  '#AAB7C0',
+  '#3B5BDB',
+  '#748FFC',
+  '#0D7A56',
+  '#D97706',
+  '#64748B',
+  '#CBD5E1',
 ];
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -19,38 +20,49 @@ function shortRupee(paise) {
   return '₹' + Math.round(rs);
 }
 
-// Plain div + CSS vertical bar chart for daily December sales.
-export function DailyBarChart({ title, invoices, range = 'Month', onRangeChange, showToggle = false }) {
+// Plain div + CSS vertical bar chart using the real current month and date.
+export function DailyBarChart({
+  title,
+  invoices,
+  range = 'Month',
+  onRangeChange,
+  showToggle = false,
+}) {
+  const { monthPrefix, monthName, shortMonth, daysInMonth, todayDay } =
+    getCurrentMonthInfo();
+
   const allDays = [];
-  for (let d = 1; d <= 31; d++) {
-    const date = '2026-12-' + String(d).padStart(2, '0');
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = monthPrefix + String(d).padStart(2, '0');
     const bills = invoices.filter((inv) => inv.date === date);
     const total = bills.reduce((sum, inv) => sum + inv.total - (inv.returned || 0), 0);
-    const week = WEEKDAYS[new Date(date + 'T00:00:00Z').getUTCDay()];
+    const week = WEEKDAYS[new Date(date + 'T00:00:00').getDay()];
     allDays.push({ d, total, count: bills.length, week });
   }
 
   const max = Math.max(...allDays.map((r) => r.total), 100);
   const step = Math.pow(10, Math.floor(Math.log10(max)));
-  const top = Math.ceil((max / step) * 2) / 2 * step;
+  const top = (Math.ceil((max / step) * 2) / 2) * step;
 
   const ranked = allDays
     .filter((r) => r.total > 0)
     .sort((a, b) => b.total - a.total)
     .slice(0, 3);
 
-  const visibleDays = range === '7 days' ? allDays.slice(16, 23) : allDays;
+  const weekStart = Math.max(0, todayDay - 7);
+  const weekEnd = Math.min(daysInMonth, Math.max(todayDay, 7));
+  const visibleDays = range === '7 days' ? allDays.slice(weekStart, weekEnd) : allDays;
   const isWeek = range === '7 days';
 
   return (
     <section className="card pad chart-span">
-      <div className="head" style={{ marginBottom: 12 }}>
+      <div className="head" style={{ marginBottom: 14 }}>
         <div>
           <h2>{title}</h2>
           <p className="small mute">
             {isWeek
-              ? 'Last 7 days, 17 to 23 December'
-              : 'December. Darker bars are the 3 best days, dashed dates are still to come.'}
+              ? `Last 7 days, ${weekStart + 1} to ${weekEnd} ${monthName}`
+              : `${monthName}. Darker bars are the 3 best days, dashed dates are still to come.`}
           </p>
         </div>
 
@@ -86,7 +98,7 @@ export function DailyBarChart({ title, invoices, range = 'Month', onRangeChange,
           <div className="daily-bars">
             {visibleDays.map((r) => {
               const isBest = ranked.some((x) => x.d === r.d);
-              const upcoming = r.d > 23;
+              const upcoming = r.d > todayDay;
               const height = upcoming
                 ? '100%'
                 : r.total > 0
@@ -99,8 +111,8 @@ export function DailyBarChart({ title, invoices, range = 'Month', onRangeChange,
                   className="daily-col"
                   title={
                     upcoming
-                      ? `${r.d} Dec: upcoming date`
-                      : `${r.d} Dec: ${formatRupees(r.total)}, ${r.count} bill(s)`
+                      ? `${r.d} ${shortMonth}: upcoming date`
+                      : `${r.d} ${shortMonth}: ${formatRupees(r.total)}, ${r.count} bill(s)`
                   }
                 >
                   <div className="daily-val">
@@ -118,20 +130,21 @@ export function DailyBarChart({ title, invoices, range = 'Month', onRangeChange,
                           ? 'var(--pri)'
                           : 'var(--line2)',
                         border: upcoming ? '1px dashed var(--line)' : 'none',
-                        borderRadius: '4px 4px 0 0',
+                        borderRadius: '5px 5px 0 0',
                       }}
                     />
                   </div>
                   <div
                     style={{
-                      fontSize: 11,
+                      fontSize: 12,
                       marginTop: 4,
-                      fontWeight: !upcoming && isBest ? 800 : 400,
+                      fontWeight: !upcoming && (isBest || r.d === todayDay) ? 800 : 400,
+                      color: r.d === todayDay ? 'var(--pri)' : 'var(--ink)',
                     }}
                   >
                     {r.d}
                   </div>
-                  <div className="mute" style={{ fontSize: 10 }}>
+                  <div className="mute" style={{ fontSize: 11 }}>
                     {r.week}
                   </div>
                 </div>
@@ -150,7 +163,7 @@ export function DailyBarChart({ title, invoices, range = 'Month', onRangeChange,
               </span>
               <br />
               <b>
-                {r.d} Dec ({r.week})
+                {r.d} {shortMonth} ({r.week})
               </b>{' '}
               {formatRupees(r.total)}
             </div>
@@ -179,7 +192,7 @@ export function DonutChart({ title, note = 'Share of sales value', totals, isMon
 
   return (
     <section className="card pad">
-      <div className="head" style={{ marginBottom: 12 }}>
+      <div className="head" style={{ marginBottom: 14 }}>
         <div>
           <h2>{title}</h2>
           <p className="small mute">{note}</p>
@@ -239,7 +252,7 @@ export function HorizontalBarChart({
 
   return (
     <section className="card pad">
-      <div className="head" style={{ marginBottom: 12 }}>
+      <div className="head" style={{ marginBottom: 14 }}>
         <div>
           <h2>{title}</h2>
           <p className="small mute">{note}</p>
@@ -274,7 +287,7 @@ export function HorizontalBarChart({
                   className="hbar-fill"
                   style={{
                     width: `${Math.round((val / top) * 100)}%`,
-                    background: '#0E6F7E',
+                    background: 'var(--pri)',
                   }}
                 />
               </div>

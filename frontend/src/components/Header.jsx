@@ -1,8 +1,10 @@
 import { useNavigate } from 'react-router-dom';
+import { formatReadableDate, getToday } from '../utils/billing';
 
-// Sticky top bar with page search trigger, dark/light theme toggle, and "New bill" button.
+// Sticky top bar with page search trigger, live today date pill, theme toggle, and "New bill" button.
 function Header({ onOpenSearch, theme, onToggleTheme }) {
   const navigate = useNavigate();
+  const todayLabel = formatReadableDate(getToday());
 
   return (
     <header className="top">
@@ -12,6 +14,8 @@ function Header({ onOpenSearch, theme, onToggleTheme }) {
       </button>
 
       <span className="spacer" />
+
+      <span className="date-pill hide-s">{todayLabel}</span>
 
       <button type="button" className="btn ghost" onClick={onToggleTheme}>
         {theme === 'dark' ? 'Light mode' : 'Dark mode'}

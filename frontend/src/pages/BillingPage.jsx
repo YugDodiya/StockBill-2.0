@@ -346,10 +346,10 @@ function BillingPage({
                       <path d={CATEGORY_ICONS[iconIndex]} />
                     </svg>
                   </span>
-                  <b style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.35 }}>
+                  <b style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.35 }}>
                     {p.name}
                   </b>
-                  <b style={{ fontSize: 15 }}>{formatRupees(p.price)}</b>
+                  <b style={{ fontSize: 20 }}>{formatRupees(p.price)}</b>
                   <small
                     style={{
                       color: p.stock <= p.min ? 'var(--bad)' : 'var(--good)',
@@ -483,7 +483,7 @@ function BillingPage({
                         );
                         setBillError('');
                       }}
-                      style={{ fontSize: 12 }}
+                      style={{ fontSize: 16 }}
                     />
                     <button
                       type="button"
@@ -578,7 +578,7 @@ function BillingPage({
           className="btn pri"
           disabled={saving}
           onClick={submitBill}
-          style={{ minHeight: 48, fontSize: 15 }}
+          style={{ minHeight: 52, fontSize: 18 }}
         >
           {saving && <span className="spin" aria-hidden="true" />}
           {saving ? 'Saving bill' : 'Save invoice'}

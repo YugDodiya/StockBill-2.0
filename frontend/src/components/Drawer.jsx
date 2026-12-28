@@ -1,6 +1,18 @@
-// Slide-over right drawer used for add/edit forms across pages.
-function Drawer({ isOpen, title, fields, values, onChange, error, onSave, onClose }) {
+// Centered responsive form modal used across the app whenever adding or editing items, people, or settings.
+function Drawer({
+  isOpen,
+  title,
+  subtitle = 'Fill in the details below and press Save.',
+  fields,
+  values,
+  onChange,
+  error,
+  onSave,
+  onClose,
+}) {
   if (!isOpen) return null;
+
+  const isSingleColumn = fields.length <= 2;
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -10,53 +22,63 @@ function Drawer({ isOpen, title, fields, values, onChange, error, onSave, onClos
   return (
     <div className="scrim noprint" onClick={onClose}>
       <form
-        className="drawer"
+        className="form-modal"
         role="dialog"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
       >
-        <div className="head">
-          <h2 style={{ fontSize: 18 }}>{title}</h2>
+        <div className="form-modal-head">
+          <div>
+            <h2>{title}</h2>
+            <p className="small mute" style={{ marginTop: 2 }}>
+              {subtitle}
+            </p>
+          </div>
           <button type="button" className="btn sm ghost" onClick={onClose}>
             Close
           </button>
         </div>
 
-        {fields.map((field) => (
-          <label key={field.name} className="small field-label">
-            {field.label}
-            {field.options ? (
-              <select
-                value={values[field.name] ?? ''}
-                onChange={(e) => onChange(field.name, e.target.value)}
-              >
-                {field.options.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <input
-                type={field.type || 'text'}
-                placeholder={field.placeholder || ''}
-                value={values[field.name] ?? ''}
-                onChange={(e) => onChange(field.name, e.target.value)}
-              />
-            )}
-          </label>
-        ))}
+        <div className={isSingleColumn ? 'form-modal-body single' : 'form-modal-body'}>
+          {fields.map((field) => (
+            <label
+              key={field.name}
+              className={`small field-label ${field.full ? 'full' : ''}`.trim()}
+            >
+              {field.label}
+              {field.options ? (
+                <select
+                  value={values[field.name] ?? ''}
+                  onChange={(e) => onChange(field.name, e.target.value)}
+                >
+                  {field.options.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type={field.type || 'text'}
+                  placeholder={field.placeholder || `Enter ${field.label.toLowerCase()}`}
+                  value={values[field.name] ?? ''}
+                  onChange={(e) => onChange(field.name, e.target.value)}
+                />
+              )}
+            </label>
+          ))}
 
-        {error && (
-          <div className="alert" role="alert">
-            {error}
-          </div>
-        )}
+          {error && (
+            <div className="alert field-label full" role="alert">
+              {error}
+            </div>
+          )}
+        </div>
 
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
+        <div className="form-modal-foot">
           <button type="button" className="btn" onClick={onClose}>
-            Discard
+            Cancel
           </button>
           <button type="submit" className="btn pri">
             Save

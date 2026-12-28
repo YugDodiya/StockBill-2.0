@@ -3,7 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import DataTable from '../components/DataTable';
 import { DailyBarChart, DonutChart, HorizontalBarChart } from '../components/Charts';
 import { formatRupees } from '../utils/money';
-import { TODAY, getInvoiceDue, sumSales } from '../utils/billing';
+import {
+  formatReadableDate,
+  getCurrentMonthInfo,
+  getDateOffset,
+  getInvoiceDue,
+  getMonthStart,
+  getToday,
+  sumSales,
+} from '../utils/billing';
 import { tallySales, tallyUnitsSold } from '../utils/tallies';
 
 // Admin overview dashboard matching design-reference.html.
@@ -16,12 +24,18 @@ function DashboardPage({ products, invoices, customers, shop }) {
   const lowStock = activeProducts.filter((p) => p.stock <= p.min);
   const liveInvoices = invoices.filter((inv) => inv.status === 'ACTIVE');
 
-  const todayBills = liveInvoices.filter((inv) => inv.date === TODAY);
+  const todayStr = getToday();
+  const yesterdayStr = getDateOffset(1);
+  const monthStart = getMonthStart();
+  const { monthName, todayDay } = getCurrentMonthInfo();
+
+  const todayBills = liveInvoices.filter((inv) => inv.date === todayStr);
   const todaySales = sumSales(todayBills);
   const yesterdaySales = sumSales(
-    liveInvoices.filter((inv) => inv.date === '2026-12-22')
+    liveInvoices.filter((inv) => inv.date === yesterdayStr)
   );
-  const monthSales = sumSales(liveInvoices);
+  const monthBills = liveInvoices.filter((inv) => inv.date >= monthStart);
+  const monthSales = sumSales(monthBills);
   const unpaidBills = liveInvoices.filter((inv) => getInvoiceDue(inv) > 0);
   const toCollect = unpaidBills.reduce((sum, inv) => sum + getInvoiceDue(inv), 0);
 
@@ -77,8 +91,9 @@ function DashboardPage({ products, invoices, customers, shop }) {
         <div>
           <h1>Dashboard</h1>
           <p className="mute small">
-            {shop ? `${shop.name} · ` : ''}{activeProducts.length} products,{' '}
-            {customers.length} customers, {liveInvoices.length} active bills.
+            {formatReadableDate(todayStr)} · {shop ? `${shop.name} · ` : ''}
+            {activeProducts.length} products, {customers.length} customers,{' '}
+            {liveInvoices.length} active bills.
           </p>
         </div>
 
@@ -127,7 +142,7 @@ function DashboardPage({ products, invoices, customers, shop }) {
         >
           <span className="small mute">This month</span>
           <strong>{formatRupees(Math.round(monthSales))}</strong>
-          <span className="small mute">1 to 23 December</span>
+          <span className="small mute">1 to {todayDay} {monthName}</span>
         </button>
 
         <button

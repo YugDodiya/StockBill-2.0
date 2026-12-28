@@ -3,7 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import DataTable from '../components/DataTable';
 import { DailyBarChart, DonutChart, HorizontalBarChart } from '../components/Charts';
 import { formatRupees } from '../utils/money';
-import { TODAY, getInvoiceDue, getNetItems, sumProfit, sumSales } from '../utils/billing';
+import {
+  getDateOffset,
+  getInvoiceDue,
+  getMonthStart,
+  getNetItems,
+  getToday,
+  sumProfit,
+  sumSales,
+} from '../utils/billing';
 import { tallySales, tallyStockByCat, tallyUnitsSold } from '../utils/tallies';
 
 // Reports page with range filter, KPIs, 5 plain-CSS charts, and summary tables.
@@ -14,10 +22,10 @@ function ReportsPage({ products, invoices, expenses, shop }) {
   const liveInvoices = invoices.filter((inv) => inv.status === 'ACTIVE');
   const fromDate =
     range === 'Today'
-      ? TODAY
+      ? getToday()
       : range === 'Last 7 days'
-      ? '2026-12-17'
-      : '2026-12-01';
+      ? getDateOffset(6)
+      : getMonthStart();
 
   const list = liveInvoices.filter((inv) => inv.date >= fromDate);
   const grossProfit = sumProfit(list);

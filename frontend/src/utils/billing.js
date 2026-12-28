@@ -1,5 +1,54 @@
-// Fixed demo date so dashboard charts and "today's sales" match the design reference.
-export const TODAY = '2026-12-23';
+// --- Real local date helpers (always uses the user's current device date) ---
+function toIsoDate(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function getToday() {
+  return toIsoDate(new Date());
+}
+
+export function getDateOffset(daysAgo) {
+  const d = new Date();
+  d.setDate(d.getDate() - daysAgo);
+  return toIsoDate(d);
+}
+
+export function getMonthStart() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+}
+
+export function getCurrentMonthInfo() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const monthIndex = now.getMonth();
+  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+  return {
+    year,
+    monthIndex,
+    monthPrefix: `${year}-${String(monthIndex + 1).padStart(2, '0')}-`,
+    monthName: now.toLocaleDateString('en-IN', { month: 'long' }),
+    shortMonth: now.toLocaleDateString('en-IN', { month: 'short' }),
+    daysInMonth,
+    todayDay: now.getDate(),
+  };
+}
+
+export function formatReadableDate(isoDate) {
+  if (!isoDate) return '';
+  const parts = String(isoDate).split('-').map(Number);
+  if (parts.length !== 3) return isoDate;
+  const d = new Date(parts[0], parts[1] - 1, parts[2]);
+  return d.toLocaleDateString('en-IN', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
 
 // Calculate GST-inclusive invoice totals in integer paise.
 // Every item price already includes GST (MRP).

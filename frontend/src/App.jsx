@@ -33,7 +33,7 @@ import {
   createStarterProducts,
 } from './data/demoData';
 import { canAccessPage } from './data/navItems';
-import { TODAY, getInvoiceDue, getNetItems } from './utils/billing';
+import { getInvoiceDue, getNetItems, getToday } from './utils/billing';
 import { formatRupees, rupeesToPaise } from './utils/money';
 import { loadSaved, makeId, saveData } from './utils/storage';
 
@@ -337,7 +337,7 @@ function App() {
       if (stock > 0) {
         nextHistory.unshift({
           branchId,
-          date: TODAY,
+          date: getToday(),
           product: r.name,
           type: 'PURCHASE',
           change: stock,
@@ -414,7 +414,7 @@ function App() {
     setHistory((prev) => [
       {
         branchId,
-        date: TODAY,
+        date: getToday(),
         product: product.name,
         type: 'ADJUSTMENT',
         change,
@@ -445,13 +445,13 @@ function App() {
       )
     );
     setPurchases((prev) => [
-      { branchId, date: TODAY, supplier, product: product.name, qty, cost: costPaise },
+      { branchId, date: getToday(), supplier, product: product.name, qty, cost: costPaise },
       ...prev,
     ]);
     setHistory((prev) => [
       {
         branchId,
-        date: TODAY,
+        date: getToday(),
         product: product.name,
         type: 'PURCHASE',
         change: qty,
@@ -480,7 +480,7 @@ function App() {
       );
       nextHistory.unshift({
         branchId,
-        date: TODAY,
+        date: getToday(),
         product: line.name,
         type: 'SALE',
         change: -line.qty,
@@ -497,7 +497,7 @@ function App() {
     const newInvoice = {
       branchId,
       no: bill.no,
-      date: TODAY,
+      date: getToday(),
       cust: bill.cust,
       items: bill.items,
       disc: bill.disc,
@@ -535,7 +535,7 @@ function App() {
         );
         nextHistory.unshift({
           branchId,
-          date: TODAY,
+          date: getToday(),
           product: line.name,
           type: 'CANCEL',
           change: line.qty,
@@ -585,7 +585,7 @@ function App() {
       )
     );
     setPayments((prev) => [
-      { branchId, date: TODAY, cust: custName, amount: amountPaise, method },
+      { branchId, date: getToday(), cust: custName, amount: amountPaise, method },
       ...prev,
     ]);
     setToast('Payment received.');
@@ -624,13 +624,13 @@ function App() {
       )
     );
     setReturns((prev) => [
-      { branchId, date: TODAY, no: invNo, product: line.name, qty, amount, refund, reason },
+      { branchId, date: getToday(), no: invNo, product: line.name, qty, amount, refund, reason },
       ...prev,
     ]);
     setHistory((prev) => [
       {
         branchId,
-        date: TODAY,
+        date: getToday(),
         product: line.name,
         type: 'RETURN',
         change: qty,
@@ -645,7 +645,7 @@ function App() {
 
   // --- Expenses, Staff / Admins & Settings (branch-scoped) ---
   function handleAddExpense(expense) {
-    setExpenses((prev) => [{ branchId, date: TODAY, ...expense }, ...prev]);
+    setExpenses((prev) => [{ branchId, date: getToday(), ...expense }, ...prev]);
     setToast('Expense saved.');
   }
 
