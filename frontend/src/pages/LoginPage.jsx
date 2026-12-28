@@ -11,6 +11,7 @@ function LoginPage({ onLogin, onRegister, error, clearError, theme, onToggleThem
   const [password, setPassword] = useState('');
 
   // Register fields
+  const [accountType, setAccountType] = useState('BranchAdmin'); // 'BranchAdmin' | 'MainAdmin'
   const [shopName, setShopName] = useState('');
   const [address, setAddress] = useState('');
   const [name, setName] = useState('');
@@ -43,7 +44,7 @@ function LoginPage({ onLogin, onRegister, error, clearError, theme, onToggleThem
     setLocalError('');
     if (clearError) clearError();
 
-    if (!shopName.trim()) {
+    if (accountType === 'BranchAdmin' && !shopName.trim()) {
       setLocalError('Shop / branch name is required.');
       return;
     }
@@ -65,12 +66,13 @@ function LoginPage({ onLogin, onRegister, error, clearError, theme, onToggleThem
     }
 
     onRegister({
+      accountType,
       shopName: shopName.trim(),
       address: address.trim(),
       name: name.trim(),
       email: regEmail.trim().toLowerCase(),
       password: regPassword,
-      loadSampleProducts,
+      loadSampleProducts: accountType === 'BranchAdmin' && loadSampleProducts,
     });
   }
 
@@ -167,20 +169,22 @@ function LoginPage({ onLogin, onRegister, error, clearError, theme, onToggleThem
                 }}
               />
 
-              <label
-                htmlFor="reg-sample"
-                className="small"
-                style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}
-              >
-                <input
-                  id="reg-sample"
-                  type="checkbox"
-                  checked={loadSampleProducts}
-                  onChange={(e) => setLoadSampleProducts(e.target.checked)}
-                  style={{ width: 16, minHeight: 16, margin: 0 }}
-                />
-                Load 24 starter mobile &amp; accessories products for this branch
-              </label>
+              {accountType === 'BranchAdmin' && (
+                <label
+                  htmlFor="reg-sample"
+                  className="small"
+                  style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}
+                >
+                  <input
+                    id="reg-sample"
+                    type="checkbox"
+                    checked={loadSampleProducts}
+                    onChange={(e) => setLoadSampleProducts(e.target.checked)}
+                    style={{ width: 18, minHeight: 18, margin: 0 }}
+                  />
+                  Load 24 starter mobile &amp; accessories products
+                </label>
+              )}
 
               {displayError && (
                 <div className="alert" role="alert">
@@ -214,33 +218,66 @@ function LoginPage({ onLogin, onRegister, error, clearError, theme, onToggleThem
               onSubmit={handleRegisterSubmit}
               style={{ display: 'flex', flexDirection: 'column', gap: 9 }}
             >
-              <h1>Register branch</h1>
+              <h1>
+                {accountType === 'MainAdmin'
+                  ? 'Register Main Admin'
+                  : 'Register branch'}
+              </h1>
               <p className="mute small" style={{ marginBottom: 6 }}>
-                Create a new isolated branch with an Admin account.
+                {accountType === 'MainAdmin'
+                  ? 'Owner account that can monitor ALL shops, stock, sales, udhar & staff work.'
+                  : 'Create a new isolated branch with an Admin account.'}
               </p>
 
-              <label htmlFor="reg-shop" className="small">
-                Shop / branch name
-              </label>
-              <input
-                id="reg-shop"
-                placeholder="e.g. Vadodara Main Branch"
-                value={shopName}
-                onChange={(e) => setShopName(e.target.value)}
-              />
+              <div className="seg" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+                <button
+                  type="button"
+                  className={accountType === 'BranchAdmin' ? 'on' : ''}
+                  onClick={() => {
+                    setAccountType('BranchAdmin');
+                    setLocalError('');
+                  }}
+                >
+                  Shop Branch
+                </button>
+                <button
+                  type="button"
+                  className={accountType === 'MainAdmin' ? 'on' : ''}
+                  onClick={() => {
+                    setAccountType('MainAdmin');
+                    setLocalError('');
+                  }}
+                >
+                  Main Admin
+                </button>
+              </div>
 
-              <label htmlFor="reg-addr" className="small">
-                Branch address (optional)
-              </label>
-              <input
-                id="reg-addr"
-                placeholder="Street, city, state"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-              />
+              {accountType === 'BranchAdmin' && (
+                <>
+                  <label htmlFor="reg-shop" className="small">
+                    Shop / branch name
+                  </label>
+                  <input
+                    id="reg-shop"
+                    placeholder="e.g. Vadodara Main Branch"
+                    value={shopName}
+                    onChange={(e) => setShopName(e.target.value)}
+                  />
+
+                  <label htmlFor="reg-addr" className="small">
+                    Branch address (optional)
+                  </label>
+                  <input
+                    id="reg-addr"
+                    placeholder="Street, city, state"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                  />
+                </>
+              )}
 
               <label htmlFor="reg-name" className="small">
-                Admin full name
+                {accountType === 'MainAdmin' ? 'Owner full name' : 'Admin full name'}
               </label>
               <input
                 id="reg-name"
@@ -285,20 +322,22 @@ function LoginPage({ onLogin, onRegister, error, clearError, theme, onToggleThem
                 onChange={(e) => setConfirmPassword(e.target.value)}
               />
 
-              <label
-                htmlFor="reg-sample"
-                className="small"
-                style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}
-              >
-                <input
-                  id="reg-sample"
-                  type="checkbox"
-                  checked={loadSampleProducts}
-                  onChange={(e) => setLoadSampleProducts(e.target.checked)}
-                  style={{ width: 16, minHeight: 16, margin: 0 }}
-                />
-                Load 24 starter mobile &amp; accessories products for this branch
-              </label>
+              {accountType === 'BranchAdmin' && (
+                <label
+                  htmlFor="reg-sample"
+                  className="small"
+                  style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}
+                >
+                  <input
+                    id="reg-sample"
+                    type="checkbox"
+                    checked={loadSampleProducts}
+                    onChange={(e) => setLoadSampleProducts(e.target.checked)}
+                    style={{ width: 18, minHeight: 18, margin: 0 }}
+                  />
+                  Load 24 starter mobile &amp; accessories products
+                </label>
+              )}
 
               {displayError && (
                 <div className="alert" role="alert">
@@ -307,7 +346,9 @@ function LoginPage({ onLogin, onRegister, error, clearError, theme, onToggleThem
               )}
 
               <button type="submit" className="btn pri" style={{ marginTop: 8 }}>
-                Create branch &amp; sign in
+                {accountType === 'MainAdmin'
+                  ? 'Create Main Admin & sign in'
+                  : 'Create branch & sign in'}
               </button>
 
               <p className="small mute" style={{ textAlign: 'center', marginTop: 6 }}>

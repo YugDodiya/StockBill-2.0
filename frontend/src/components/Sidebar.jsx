@@ -4,8 +4,18 @@ import Icon from './Icon';
 import { NAV_GROUPS, canAccessPage, getNavItemByKey } from '../data/navItems';
 
 // Sticky left sidebar shown on desktop screens (> 860px).
-// Hides Admin-only pages and empty groups when signed in as Staff.
+// Shows Main Admin HQ section ONLY for MainAdmin, and hides Admin-only pages for Staff.
 function Sidebar({ user, shop, onLogout }) {
+  const roleLabel = user.role === 'MainAdmin' ? 'Main Admin' : user.role;
+  const branchLabel =
+    user.role === 'MainAdmin'
+      ? shop
+        ? `Viewing: ${shop.name}`
+        : 'All branches'
+      : shop
+      ? shop.name
+      : '';
+
   return (
     <aside className="side">
       <div className="side-inner">
@@ -27,9 +37,10 @@ function Sidebar({ user, shop, onLogout }) {
                     <NavLink
                       key={item.key}
                       to={item.path}
+                      end={item.key === 'hq'}
                       className={({ isActive }) => (isActive ? 'nav on' : 'nav')}
                     >
-                      <Icon name={item.key} size={17} />
+                      <Icon name={item.key} size={18} />
                       {item.label}
                     </NavLink>
                   );
@@ -42,8 +53,9 @@ function Sidebar({ user, shop, onLogout }) {
         <div className="side-user">
           <div style={{ minWidth: 0 }}>
             <b>{user.name}</b>
-            <div className="small mute">
-              {user.role} · {shop ? shop.name : ''}
+            <div className="small mute" style={{ fontSize: 13.5 }}>
+              {roleLabel}
+              {branchLabel ? ` · ${branchLabel}` : ''}
             </div>
           </div>
           <button type="button" className="btn sm ghost" onClick={onLogout}>

@@ -7,6 +7,10 @@ import PageJumpModal from './components/PageJumpModal';
 import Toast from './components/Toast';
 
 import LoginPage from './pages/LoginPage';
+import HqOverviewPage from './pages/HqOverviewPage';
+import HqBranchesPage from './pages/HqBranchesPage';
+import HqStaffActivityPage from './pages/HqStaffActivityPage';
+import HqCustomersPage from './pages/HqCustomersPage';
 import DashboardPage from './pages/DashboardPage';
 import ReportsPage from './pages/ReportsPage';
 import BillingPage from './pages/BillingPage';
@@ -32,15 +36,25 @@ import {
   createNewBranch,
   createStarterProducts,
 } from './data/demoData';
-import { canAccessPage } from './data/navItems';
+import { HQ_KEYS, canAccessPage } from './data/navItems';
 import { getInvoiceDue, getNetItems, getToday } from './utils/billing';
 import { formatRupees, rupeesToPaise } from './utils/money';
-import { loadSaved, makeId, saveData } from './utils/storage';
+import {
+  STORAGE_PREFIX,
+  loadSaved,
+  loadSession,
+  makeId,
+  saveData,
+  saveSession,
+} from './utils/storage';
 
 // Shared layout shell for all signed-in pages.
 function AppLayout({
   user,
   shop,
+  branches,
+  selectedBranchId,
+  onSelectBranch,
   theme,
   onToggleTheme,
   onLogout,
@@ -56,6 +70,11 @@ function AppLayout({
 
       <div className="body">
         <Header
+          user={user}
+          shop={shop}
+          branches={branches}
+          selectedBranchId={selectedBranchId}
+          onSelectBranch={onSelectBranch}
           onOpenSearch={() => setJumpOpen(true)}
           theme={theme}
           onToggleTheme={onToggleTheme}
@@ -77,15 +96,25 @@ function AppLayout({
   );
 }
 
-// Guard wrapper: sends logged-out users to /login and blocks Staff from Admin-only pages.
-function ProtectedPage({ user, pageKey, layoutProps, children }) {
+// Guard wrapper: enforces login, role access, and ensures branch pages have an active branch.
+function ProtectedPage({ user, shop, pageKey, layoutProps, children }) {
   if (!user) {
     return <Navigate to="/login" replace />;
   }
   if (!canAccessPage(user.role, pageKey)) {
-    return <Navigate to="/billing" replace />;
+    const fallback = user.role === 'Staff' ? '/billing' : '/dashboard';
+    return <Navigate to={fallback} replace />;
   }
-  return <AppLayout {...layoutProps}>{children}</AppLayout>;
+  // If Main Admin has no branches created yet and tries to open a shop page, send to HQ.
+  if (
+    user.role === 'MainAdmin' &&
+    !shop &&
+    !HQ_KEYS.includes(pageKey) &&
+    pageKey !== 'profile'
+  ) {
+    return <Navigate to="/hq" replace />;
+  }
+  return <AppLayout key={user.id} {...layoutProps}>{children}</AppLayout>;
 }
 
 function App() {
@@ -93,8 +122,12 @@ function App() {
   // Every branch record has its own branchId so no branch can see another branch's data.
   const [branches, setBranches] = useState(() => loadSaved('branches', []));
   const [users, setUsers] = useState(() => loadSaved('users', []));
+  // Logged-in user id & MainAdmin selected branch live in sessionStorage per tab.
   const [currentUserId, setCurrentUserId] = useState(() =>
-    loadSaved('currentUserId', null)
+    loadSession('currentUserId', null)
+  );
+  const [selectedBranchId, setSelectedBranchId] = useState(() =>
+    loadSession('selectedBranchId', null)
   );
 
   const [products, setProducts] = useState(() => loadSaved('products', []));
@@ -122,10 +155,18 @@ function App() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }
 
-  // Persist changes to localStorage whenever state updates.
+  // Persist data to localStorage and active login session to sessionStorage.
   useEffect(() => { saveData('branches', branches); }, [branches]);
   useEffect(() => { saveData('users', users); }, [users]);
-  useEffect(() => { saveData('currentUserId', currentUserId); }, [currentUserId]);
+  useEffect(() => { saveSession('currentUserId', currentUserId); }, [currentUserId]);
+  useEffect(() => { saveSession('selectedBranchId', selectedBranchId); }, [selectedBranchId]);
+  useEffect(() => {
+    try {
+      localStorage.removeItem(STORAGE_PREFIX + 'currentUserId');
+    } catch {
+      // Ignore storage errors.
+    }
+  }, []);
   useEffect(() => { saveData('products', products); }, [products]);
   useEffect(() => { saveData('invoices', invoices); }, [invoices]);
   useEffect(() => { saveData('customers', customers); }, [customers]);
@@ -136,28 +177,59 @@ function App() {
   useEffect(() => { saveData('payments', payments); }, [payments]);
   useEffect(() => { saveData('expenses', expenses); }, [expenses]);
 
-  // Derive active user (must still exist and be active) and their isolated branch.
+  // Keep shared branch data synchronized if another browser tab makes an update,
+  // while keeping each tab strictly locked to its own logged-in user/branch.
+  useEffect(() => {
+    function handleStorage(e) {
+      if (!e.key || !e.key.startsWith(STORAGE_PREFIX) || e.newValue === null) return;
+      try {
+        const parsed = JSON.parse(e.newValue);
+        const key = e.key.slice(STORAGE_PREFIX.length);
+        if (key === 'branches') setBranches(parsed);
+        else if (key === 'users') setUsers(parsed);
+        else if (key === 'products') setProducts(parsed);
+        else if (key === 'invoices') setInvoices(parsed);
+        else if (key === 'customers') setCustomers(parsed);
+        else if (key === 'suppliers') setSuppliers(parsed);
+        else if (key === 'purchases') setPurchases(parsed);
+        else if (key === 'history') setHistory(parsed);
+        else if (key === 'returns') setReturns(parsed);
+        else if (key === 'payments') setPayments(parsed);
+        else if (key === 'expenses') setExpenses(parsed);
+      } catch {
+        // Ignore malformed storage values.
+      }
+    }
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
+  // Derive active user (must still exist and be active) and active branch context.
   const matchedUser = currentUserId
     ? users.find((u) => u.id === currentUserId && u.active) || null
     : null;
-  const activeShop = matchedUser
+  const isMainAdmin = Boolean(matchedUser && matchedUser.role === 'MainAdmin');
+  const activeShop = isMainAdmin
+    ? branches.find((b) => b.id === selectedBranchId) || branches[0] || null
+    : matchedUser
     ? branches.find((b) => b.id === matchedUser.branchId) || null
     : null;
-  const user = matchedUser && activeShop ? matchedUser : null;
-  const branchId = user ? user.branchId : null;
+  const user = matchedUser && (isMainAdmin || activeShop) ? matchedUser : null;
+  const branchId = activeShop ? activeShop.id : null;
 
   // Strictly filter ALL data to the currently logged-in user's branch.
+  const inBranch = (item) => Boolean(branchId && item.branchId === branchId);
   const branchCats = activeShop ? activeShop.cats : [];
-  const branchProducts = products.filter((p) => p.branchId === branchId);
-  const branchInvoices = invoices.filter((i) => i.branchId === branchId);
-  const branchCustomers = customers.filter((c) => c.branchId === branchId);
-  const branchSuppliers = suppliers.filter((s) => s.branchId === branchId);
-  const branchPurchases = purchases.filter((p) => p.branchId === branchId);
-  const branchHistory = history.filter((h) => h.branchId === branchId);
-  const branchReturns = returns.filter((r) => r.branchId === branchId);
-  const branchPayments = payments.filter((p) => p.branchId === branchId);
-  const branchExpenses = expenses.filter((e) => e.branchId === branchId);
-  const branchStaff = users.filter((u) => u.branchId === branchId);
+  const branchProducts = products.filter(inBranch);
+  const branchInvoices = invoices.filter(inBranch);
+  const branchCustomers = customers.filter(inBranch);
+  const branchSuppliers = suppliers.filter(inBranch);
+  const branchPurchases = purchases.filter(inBranch);
+  const branchHistory = history.filter(inBranch);
+  const branchReturns = returns.filter(inBranch);
+  const branchPayments = payments.filter(inBranch);
+  const branchExpenses = expenses.filter(inBranch);
+  const branchStaff = users.filter(inBranch);
 
   // Keyboard shortcuts: Ctrl/Cmd+K opens page search, Escape closes modal.
   useEffect(() => {
@@ -174,8 +246,54 @@ function App() {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [user]);
 
-  // --- Auth & Branch Registration ---
+  // --- Auth, Main Admin & Branch Registration ---
+  function handleCreateBranch({ shopName, address, loadSampleProducts }) {
+    const newBranchId = makeId('br');
+    const newBranch = createNewBranch(newBranchId, shopName, address);
+    setBranches((prev) => [...prev, newBranch]);
+
+    if (loadSampleProducts) {
+      const nextId = Math.max(0, ...products.map((p) => p.id)) + 1;
+      const starter = createStarterProducts(newBranchId, nextId, newBranch.tax);
+      setProducts((prev) => [...prev, ...starter]);
+    }
+
+    setSelectedBranchId(newBranchId);
+    setToast(`Branch "${newBranch.name}" created.`);
+    return newBranchId;
+  }
+
+  function handleDeleteBranch(targetBranchId) {
+    if (!user || user.role !== 'MainAdmin') return;
+    const target = branches.find((b) => b.id === targetBranchId);
+    if (!target) return;
+
+    const remainingBranches = branches.filter((b) => b.id !== targetBranchId);
+    const keepOther = (item) => item.branchId !== targetBranchId;
+
+    setBranches(remainingBranches);
+    setUsers((prev) =>
+      prev.filter((u) => u.role === 'MainAdmin' || u.branchId !== targetBranchId)
+    );
+    setProducts((prev) => prev.filter(keepOther));
+    setInvoices((prev) => prev.filter(keepOther));
+    setCustomers((prev) => prev.filter(keepOther));
+    setSuppliers((prev) => prev.filter(keepOther));
+    setPurchases((prev) => prev.filter(keepOther));
+    setHistory((prev) => prev.filter(keepOther));
+    setReturns((prev) => prev.filter(keepOther));
+    setPayments((prev) => prev.filter(keepOther));
+    setExpenses((prev) => prev.filter(keepOther));
+
+    if (selectedBranchId === targetBranchId) {
+      setSelectedBranchId(remainingBranches[0] ? remainingBranches[0].id : null);
+    }
+
+    setToast(`Branch "${target.name}" removed.`);
+  }
+
   function handleRegister({
+    accountType,
     shopName,
     address,
     name,
@@ -186,6 +304,24 @@ function App() {
     const cleanEmail = email.trim().toLowerCase();
     if (users.some((u) => u.email.toLowerCase() === cleanEmail)) {
       setLoginError('This email is already registered. Please sign in instead.');
+      return;
+    }
+
+    if (accountType === 'MainAdmin') {
+      const ownerUser = {
+        id: makeId('usr'),
+        branchId: null,
+        name,
+        email: cleanEmail,
+        password,
+        role: 'MainAdmin',
+        active: true,
+      };
+      setUsers((prev) => [...prev, ownerUser]);
+      setCurrentUserId(ownerUser.id);
+      setSelectedBranchId(branches[0] ? branches[0].id : null);
+      setLoginError('');
+      setToast(`Main Admin account created. Welcome, ${name}!`);
       return;
     }
 
@@ -211,12 +347,13 @@ function App() {
     }
 
     setCurrentUserId(newUser.id);
+    setSelectedBranchId(newBranchId);
     setLoginError('');
     setToast(`Branch "${newBranch.name}" created. Welcome, ${name}!`);
   }
 
   function handleLoadStarterProducts() {
-    if (!branchId || !user || user.role !== 'Admin') return;
+    if (!branchId || !user || user.role === 'Staff') return;
     const nextId = Math.max(0, ...products.map((p) => p.id)) + 1;
     const starter = createStarterProducts(branchId, nextId, activeShop.tax);
 
@@ -259,6 +396,7 @@ function App() {
 
   function handleLogout() {
     setCurrentUserId(null);
+    setSelectedBranchId(null);
     setJumpOpen(false);
     setToast('');
   }
@@ -343,6 +481,7 @@ function App() {
           change: stock,
           after: stock,
           by: user.name,
+          byUserId: user.id,
           note: 'CSV import',
         });
       }
@@ -420,6 +559,7 @@ function App() {
         change,
         after,
         by: user.name,
+        byUserId: user.id,
         note: reason,
       },
       ...prev,
@@ -457,6 +597,7 @@ function App() {
         change: qty,
         after,
         by: user.name,
+        byUserId: user.id,
         note: supplier,
       },
       ...prev,
@@ -486,6 +627,7 @@ function App() {
         change: -line.qty,
         after: updated ? updated.stock : 0,
         by: bill.by,
+        byUserId: user.id,
         note: bill.no,
       });
     });
@@ -541,6 +683,7 @@ function App() {
           change: line.qty,
           after: updated ? updated.stock : 0,
           by: user.name,
+          byUserId: user.id,
           note: inv.no,
         });
       });
@@ -636,6 +779,7 @@ function App() {
         change: qty,
         after: afterStock,
         by: user.name,
+        byUserId: user.id,
         note: invNo,
       },
       ...prev,
@@ -650,24 +794,33 @@ function App() {
   }
 
   function handleAddStaff({ name, email, role, password }) {
-    if (!user || user.role !== 'Admin') return;
-    setUsers((prev) => [
-      ...prev,
-      {
-        id: makeId('usr'),
-        branchId,
-        name,
-        email,
-        password,
-        role,
-        active: true,
-      },
-    ]);
+    if (!user || user.role === 'Staff' || !branchId) {
+      return { error: 'Only branch Admin or Main Admin can add accounts.' };
+    }
+    const cleanEmail = email.trim().toLowerCase();
+    // Always read latest saved users too, so cross-tab duplicates are prevented safely.
+    const latestUsers = loadSaved('users', users);
+    if (latestUsers.some((u) => u.email.toLowerCase() === cleanEmail)) {
+      return { error: 'This email is already in use. Choose a different login email.' };
+    }
+
+    const newAccount = {
+      id: makeId('usr'),
+      branchId,
+      name,
+      email: cleanEmail,
+      password,
+      role,
+      active: true,
+    };
+
+    setUsers((prev) => [...prev, newAccount]);
     setToast(`${role} account created for ${activeShop.name}.`);
+    return { ok: true };
   }
 
   function handleToggleStaff(targetId) {
-    if (!user || user.role !== 'Admin' || targetId === user.id) return;
+    if (!user || user.role === 'Staff' || targetId === user.id) return;
     setUsers((prev) =>
       prev.map((u) =>
         u.id === targetId && u.branchId === branchId
@@ -678,7 +831,7 @@ function App() {
   }
 
   function handleDeleteStaff(targetId) {
-    if (!user || user.role !== 'Admin' || targetId === user.id) return;
+    if (!user || user.role === 'Staff' || targetId === user.id) return;
     const target = branchStaff.find((u) => u.id === targetId);
     if (!target) return;
     setUsers((prev) =>
@@ -697,11 +850,20 @@ function App() {
     setToast('Settings saved.');
   }
 
-  const homePath = user && user.role === 'Staff' ? '/billing' : '/dashboard';
+  const homePath = user
+    ? user.role === 'MainAdmin'
+      ? '/hq'
+      : user.role === 'Staff'
+      ? '/billing'
+      : '/dashboard'
+    : '/login';
 
   const layoutProps = {
     user,
     shop: activeShop,
+    branches,
+    selectedBranchId: activeShop ? activeShop.id : '',
+    onSelectBranch: (id) => setSelectedBranchId(id),
     theme,
     onToggleTheme: handleToggleTheme,
     onLogout: handleLogout,
@@ -737,10 +899,77 @@ function App() {
           element={<Navigate to={user ? homePath : '/login'} replace />}
         />
 
+        {/* --- Main Admin HQ Routes (strictly MainAdmin only) --- */}
+        <Route
+          path="/hq"
+          element={
+            <ProtectedPage user={user} shop={activeShop} pageKey="hq" layoutProps={layoutProps}>
+              <HqOverviewPage
+                branches={branches}
+                users={users}
+                products={products}
+                invoices={invoices}
+                customers={customers}
+                onSelectBranch={(id) => setSelectedBranchId(id)}
+                onCreateBranch={handleCreateBranch}
+                onDeleteBranch={handleDeleteBranch}
+              />
+            </ProtectedPage>
+          }
+        />
+
+        <Route
+          path="/hq/branches"
+          element={
+            <ProtectedPage user={user} shop={activeShop} pageKey="hq-branches" layoutProps={layoutProps}>
+              <HqBranchesPage
+                branches={branches}
+                users={users}
+                products={products}
+                invoices={invoices}
+                customers={customers}
+                selectedBranchId={activeShop ? activeShop.id : null}
+                onSelectBranch={(id) => setSelectedBranchId(id)}
+                onCreateBranch={handleCreateBranch}
+                onDeleteBranch={handleDeleteBranch}
+              />
+            </ProtectedPage>
+          }
+        />
+
+        <Route
+          path="/hq/staff-activity"
+          element={
+            <ProtectedPage user={user} shop={activeShop} pageKey="hq-staff" layoutProps={layoutProps}>
+              <HqStaffActivityPage
+                branches={branches}
+                users={users}
+                invoices={invoices}
+                history={history}
+                returns={returns}
+              />
+            </ProtectedPage>
+          }
+        />
+
+        <Route
+          path="/hq/customers"
+          element={
+            <ProtectedPage user={user} shop={activeShop} pageKey="hq-customers" layoutProps={layoutProps}>
+              <HqCustomersPage
+                branches={branches}
+                customers={customers}
+                invoices={invoices}
+                onSelectBranch={(id) => setSelectedBranchId(id)}
+              />
+            </ProtectedPage>
+          }
+        />
+
         <Route
           path="/dashboard"
           element={
-            <ProtectedPage user={user} pageKey="dashboard" layoutProps={layoutProps}>
+            <ProtectedPage user={user} shop={activeShop} pageKey="dashboard" layoutProps={layoutProps}>
               <DashboardPage
                 products={branchProducts}
                 invoices={branchInvoices}
@@ -754,7 +983,7 @@ function App() {
         <Route
           path="/reports"
           element={
-            <ProtectedPage user={user} pageKey="reports" layoutProps={layoutProps}>
+            <ProtectedPage user={user} shop={activeShop} pageKey="reports" layoutProps={layoutProps}>
               <ReportsPage
                 products={branchProducts}
                 invoices={branchInvoices}
@@ -768,7 +997,7 @@ function App() {
         <Route
           path="/billing"
           element={
-            <ProtectedPage user={user} pageKey="billing" layoutProps={layoutProps}>
+            <ProtectedPage user={user} shop={activeShop} pageKey="billing" layoutProps={layoutProps}>
               <BillingPage
                 products={branchProducts}
                 cats={branchCats}
@@ -786,7 +1015,7 @@ function App() {
         <Route
           path="/invoices"
           element={
-            <ProtectedPage user={user} pageKey="invoices" layoutProps={layoutProps}>
+            <ProtectedPage user={user} shop={activeShop} pageKey="invoices" layoutProps={layoutProps}>
               <InvoicesPage
                 user={user}
                 invoices={branchInvoices}
@@ -799,7 +1028,7 @@ function App() {
         <Route
           path="/invoices/*"
           element={
-            <ProtectedPage user={user} pageKey="invoices" layoutProps={layoutProps}>
+            <ProtectedPage user={user} shop={activeShop} pageKey="invoices" layoutProps={layoutProps}>
               <InvoiceDetailPage
                 user={user}
                 invoices={branchInvoices}
@@ -814,7 +1043,7 @@ function App() {
         <Route
           path="/products"
           element={
-            <ProtectedPage user={user} pageKey="products" layoutProps={layoutProps}>
+            <ProtectedPage user={user} shop={activeShop} pageKey="products" layoutProps={layoutProps}>
               <ProductsPage
                 user={user}
                 products={branchProducts}
@@ -832,7 +1061,7 @@ function App() {
         <Route
           path="/categories"
           element={
-            <ProtectedPage user={user} pageKey="categories" layoutProps={layoutProps}>
+            <ProtectedPage user={user} shop={activeShop} pageKey="categories" layoutProps={layoutProps}>
               <CategoriesPage
                 cats={branchCats}
                 products={branchProducts}
@@ -847,7 +1076,7 @@ function App() {
         <Route
           path="/inventory"
           element={
-            <ProtectedPage user={user} pageKey="inventory" layoutProps={layoutProps}>
+            <ProtectedPage user={user} shop={activeShop} pageKey="inventory" layoutProps={layoutProps}>
               <InventoryPage
                 products={branchProducts}
                 shop={activeShop}
@@ -860,7 +1089,7 @@ function App() {
         <Route
           path="/history"
           element={
-            <ProtectedPage user={user} pageKey="history" layoutProps={layoutProps}>
+            <ProtectedPage user={user} shop={activeShop} pageKey="history" layoutProps={layoutProps}>
               <HistoryPage history={branchHistory} shop={activeShop} />
             </ProtectedPage>
           }
@@ -869,7 +1098,7 @@ function App() {
         <Route
           path="/suppliers"
           element={
-            <ProtectedPage user={user} pageKey="suppliers" layoutProps={layoutProps}>
+            <ProtectedPage user={user} shop={activeShop} pageKey="suppliers" layoutProps={layoutProps}>
               <SuppliersPage
                 suppliers={branchSuppliers}
                 purchases={branchPurchases}
@@ -883,7 +1112,7 @@ function App() {
         <Route
           path="/purchases"
           element={
-            <ProtectedPage user={user} pageKey="purchases" layoutProps={layoutProps}>
+            <ProtectedPage user={user} shop={activeShop} pageKey="purchases" layoutProps={layoutProps}>
               <PurchasesPage
                 purchases={branchPurchases}
                 suppliers={branchSuppliers}
@@ -898,7 +1127,7 @@ function App() {
         <Route
           path="/customers"
           element={
-            <ProtectedPage user={user} pageKey="customers" layoutProps={layoutProps}>
+            <ProtectedPage user={user} shop={activeShop} pageKey="customers" layoutProps={layoutProps}>
               <CustomersPage
                 customers={branchCustomers}
                 invoices={branchInvoices}
@@ -912,7 +1141,7 @@ function App() {
         <Route
           path="/ledger"
           element={
-            <ProtectedPage user={user} pageKey="ledger" layoutProps={layoutProps}>
+            <ProtectedPage user={user} shop={activeShop} pageKey="ledger" layoutProps={layoutProps}>
               <LedgerPage
                 customers={branchCustomers}
                 invoices={branchInvoices}
@@ -927,7 +1156,7 @@ function App() {
         <Route
           path="/returns"
           element={
-            <ProtectedPage user={user} pageKey="returns" layoutProps={layoutProps}>
+            <ProtectedPage user={user} shop={activeShop} pageKey="returns" layoutProps={layoutProps}>
               <ReturnsPage
                 invoices={branchInvoices}
                 returns={branchReturns}
@@ -940,7 +1169,7 @@ function App() {
         <Route
           path="/imei"
           element={
-            <ProtectedPage user={user} pageKey="imei" layoutProps={layoutProps}>
+            <ProtectedPage user={user} shop={activeShop} pageKey="imei" layoutProps={layoutProps}>
               <ImeiPage invoices={branchInvoices} />
             </ProtectedPage>
           }
@@ -949,7 +1178,7 @@ function App() {
         <Route
           path="/expenses"
           element={
-            <ProtectedPage user={user} pageKey="expenses" layoutProps={layoutProps}>
+            <ProtectedPage user={user} shop={activeShop} pageKey="expenses" layoutProps={layoutProps}>
               <ExpensesPage
                 expenses={branchExpenses}
                 invoices={branchInvoices}
@@ -963,11 +1192,10 @@ function App() {
         <Route
           path="/staff"
           element={
-            <ProtectedPage user={user} pageKey="staff" layoutProps={layoutProps}>
+            <ProtectedPage user={user} shop={activeShop} pageKey="staff" layoutProps={layoutProps}>
               <StaffPage
                 currentUser={user}
                 staff={branchStaff}
-                allUsers={users}
                 shop={activeShop}
                 onAddStaff={handleAddStaff}
                 onToggleStaff={handleToggleStaff}
@@ -980,7 +1208,7 @@ function App() {
         <Route
           path="/settings"
           element={
-            <ProtectedPage user={user} pageKey="settings" layoutProps={layoutProps}>
+            <ProtectedPage user={user} shop={activeShop} pageKey="settings" layoutProps={layoutProps}>
               <SettingsPage shop={activeShop} onSaveShop={handleSaveShop} />
             </ProtectedPage>
           }
@@ -989,7 +1217,7 @@ function App() {
         <Route
           path="/profile"
           element={
-            <ProtectedPage user={user} pageKey="profile" layoutProps={layoutProps}>
+            <ProtectedPage user={user} shop={activeShop} pageKey="profile" layoutProps={layoutProps}>
               <ProfilePage user={user} shop={activeShop} />
             </ProtectedPage>
           }

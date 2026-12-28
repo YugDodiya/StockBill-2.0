@@ -65,7 +65,7 @@ function DataTable({
                           <button
                             key={action.label}
                             type="button"
-                            className="btn sm"
+                            className={action.danger ? 'btn sm danger' : 'btn sm'}
                             onClick={action.onClick}
                           >
                             {action.label}

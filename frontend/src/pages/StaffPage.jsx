@@ -3,12 +3,11 @@ import DataTable from '../components/DataTable';
 import Drawer from '../components/Drawer';
 import ConfirmModal from '../components/ConfirmModal';
 
-// Branch-scoped account management: Admin can add multiple Admins or Staff,
-// activate/deactivate them, and permanently delete staff accounts in their own branch.
+// Branch-scoped account management.
+// Receives ONLY this branch's accounts (`staff`), never other branches' users.
 function StaffPage({
   currentUser,
   staff,
-  allUsers,
   shop,
   onAddStaff,
   onToggleStaff,
@@ -38,17 +37,19 @@ function StaffPage({
     if (values.password.length < 6) {
       return setError('Password must be at least 6 characters.');
     }
-    // Emails must be unique across all branches so login identifies one account cleanly.
-    if (allUsers.some((u) => u.email.toLowerCase() === email)) {
-      return setError('This email is already registered.');
-    }
 
-    onAddStaff({
+    const result = onAddStaff({
       name: values.name.trim(),
       email,
       role: values.role,
       password: values.password,
     });
+
+    if (result && result.error) {
+      setError(result.error);
+      return;
+    }
+
     setDrawerOpen(false);
   }
 
@@ -96,7 +97,7 @@ function StaffPage({
       </div>
 
       <DataTable
-        title={`Branch accounts (${staff.length})`}
+        title={`${shop.name} accounts (${staff.length})`}
         headers={['Name', 'Email', 'Role', 'Status']}
         rows={rows}
       />
@@ -104,6 +105,7 @@ function StaffPage({
       <Drawer
         isOpen={drawerOpen}
         title={`Add account (${shop.name})`}
+        subtitle={`This account will only have access to ${shop.name}.`}
         fields={[
           { name: 'name', label: 'Full name' },
           { name: 'email', label: 'Email (Login ID)', type: 'email' },

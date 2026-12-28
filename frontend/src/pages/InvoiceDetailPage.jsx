@@ -25,7 +25,7 @@ function InvoiceDetailPage({ user, invoices, shop, customers, onCancelBill }) {
 
   const calc = calcInvoice(inv.items, inv.disc);
   const due = getInvoiceDue(inv);
-  const isAdmin = user.role === 'Admin';
+  const isAdmin = user.role !== 'Staff';
   const canCancel = isAdmin && inv.status === 'ACTIVE';
   const statusText =
     inv.status === 'CANCELLED'

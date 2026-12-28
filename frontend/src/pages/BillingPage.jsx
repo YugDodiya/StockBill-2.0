@@ -30,10 +30,25 @@ function BillingPage({
   const [saving, setSaving] = useState(false);
 
   const activeProducts = products.filter((p) => p.active);
+  const scanClean = scan.trim().toLowerCase();
+  const queryClean = query.trim().toLowerCase();
+
+  // Matches partial barcode, SKU, or name (e.g. typing "MOB" shows all MOB-* items).
+  const matchesTerm = (p, term) =>
+    !term ||
+    p.sku.toLowerCase().includes(term) ||
+    p.name.toLowerCase().includes(term) ||
+    getBarcode(p.id).includes(term);
+
+  const scanMatches = scanClean
+    ? activeProducts.filter((p) => matchesTerm(p, scanClean))
+    : [];
+
   const tiles = activeProducts.filter(
     (p) =>
       (filter === 'All' || p.cat === filter) &&
-      (p.name + p.sku).toLowerCase().includes(query.toLowerCase())
+      matchesTerm(p, queryClean) &&
+      matchesTerm(p, scanClean)
   );
 
   const cartLines = cart.map((line) => ({
@@ -97,15 +112,30 @@ function BillingPage({
 
   function scanAdd(code) {
     const clean = code.trim().toLowerCase();
-    const product = activeProducts.find(
+    if (!clean) return;
+
+    const exact = activeProducts.find(
       (p) => getBarcode(p.id) === clean || p.sku.toLowerCase() === clean
     );
-    if (!product) {
-      setBillError('No product for this barcode.');
+    if (exact) {
+      setScan('');
+      changeQty(exact, 1);
       return;
     }
-    setScan('');
-    changeQty(product, 1);
+
+    const partial = activeProducts.filter((p) => matchesTerm(p, clean));
+    if (partial.length === 1) {
+      setScan('');
+      changeQty(partial[0], 1);
+      return;
+    }
+    if (partial.length > 1) {
+      // Multiple matches (e.g. "MOB") — they are shown right below to pick from.
+      setBillError('');
+      return;
+    }
+
+    setBillError('No product for this barcode or SKU.');
   }
 
   function handleCustNameChange(e) {
@@ -295,6 +325,53 @@ function BillingPage({
           )}
         </div>
 
+        {scanClean && (
+          <div className="card pad" style={{ padding: '12px 16px' }}>
+            <div className="head" style={{ marginBottom: scanMatches.length > 0 ? 10 : 0 }}>
+              <span className="small mute">
+                {scanMatches.length > 0
+                  ? `${scanMatches.length} matching item${scanMatches.length === 1 ? '' : 's'} for "${scan.trim()}" — tap to add`
+                  : `No items match "${scan.trim()}"`}
+              </span>
+              <button
+                type="button"
+                className="btn sm ghost"
+                onClick={() => setScan('')}
+              >
+                Clear
+              </button>
+            </div>
+
+            {scanMatches.length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {scanMatches.slice(0, 8).map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className="btn"
+                    style={{ justifyContent: 'space-between', width: '100%' }}
+                    onClick={() => {
+                      setScan('');
+                      changeQty(p, 1);
+                    }}
+                  >
+                    <span style={{ textAlign: 'left' }}>
+                      <b>{p.name}</b>{' '}
+                      <span className="mono small mute">({p.sku})</span>
+                    </span>
+                    <span className="small" style={{ whiteSpace: 'nowrap' }}>
+                      <b>{formatRupees(p.price)}</b> ·{' '}
+                      <span style={{ color: p.stock <= p.min ? 'var(--bad)' : 'var(--good)' }}>
+                        {p.stock} left
+                      </span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         <input
           aria-label="Search product by name or SKU"
           placeholder="Search product by name or SKU"
@@ -349,6 +426,9 @@ function BillingPage({
                   <b style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.35 }}>
                     {p.name}
                   </b>
+                  <small className="mono mute" style={{ fontSize: 13 }}>
+                    {p.sku}
+                  </small>
                   <b style={{ fontSize: 20 }}>{formatRupees(p.price)}</b>
                   <small
                     style={{
@@ -370,7 +450,7 @@ function BillingPage({
                 : 'Check the spelling or pick another category.'}
             </div>
             {activeProducts.length === 0 &&
-              user.role === 'Admin' &&
+              user.role !== 'Staff' &&
               onLoadStarterProducts && (
                 <button
                   type="button"

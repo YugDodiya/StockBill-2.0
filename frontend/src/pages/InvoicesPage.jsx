@@ -7,7 +7,7 @@ import { getInvoiceDue } from '../utils/billing';
 // Invoices list with status filter chips. Staff see only bills they created.
 function InvoicesPage({ user, invoices, shop }) {
   const navigate = useNavigate();
-  const isAdmin = user.role === 'Admin';
+  const isAdmin = user.role !== 'Staff';
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('All');
 

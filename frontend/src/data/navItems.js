@@ -1,5 +1,9 @@
 // Single source of truth for sidebar groups, routes, role permissions, and SVG icon paths.
 export const ICON_PATHS = {
+  hq: 'M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4M9 10h.01M15 10h.01M9 14h.01M15 14h.01',
+  'hq-branches': 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  'hq-staff': 'M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 21a8 8 0 0116 0M19 8v6M22 11h-6',
+  'hq-customers': 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 11a3 3 0 100-6M18 14a6 6 0 014 7',
   dashboard: 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z',
   reports: 'M5 20V10M12 20V4M19 20v-7',
   billing: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
@@ -34,6 +38,10 @@ export const CATEGORY_ICONS = [
 ];
 
 export const NAV_ITEMS = [
+  { key: 'hq', path: '/hq', label: 'All shops overview', shortLabel: 'HQ' },
+  { key: 'hq-branches', path: '/hq/branches', label: 'Branch details', shortLabel: 'Shops' },
+  { key: 'hq-staff', path: '/hq/staff-activity', label: 'Staff work report', shortLabel: 'Staff' },
+  { key: 'hq-customers', path: '/hq/customers', label: 'All customers & udhar', shortLabel: 'Udhar' },
   { key: 'dashboard', path: '/dashboard', label: 'Dashboard', shortLabel: 'Home' },
   { key: 'reports', path: '/reports', label: 'Reports' },
   { key: 'billing', path: '/billing', label: 'Billing' },
@@ -55,12 +63,15 @@ export const NAV_ITEMS = [
 ];
 
 export const NAV_GROUPS = [
+  { title: 'Main Admin HQ', keys: ['hq', 'hq-branches', 'hq-staff', 'hq-customers'] },
   { title: 'Overview', keys: ['dashboard', 'reports'] },
   { title: 'Sales', keys: ['billing', 'invoices', 'returns', 'imei'] },
   { title: 'Stock', keys: ['products', 'categories', 'inventory', 'history', 'purchases', 'suppliers'] },
   { title: 'People and money', keys: ['customers', 'ledger', 'expenses'] },
   { title: 'Shop', keys: ['staff', 'settings', 'profile'] },
 ];
+
+export const HQ_KEYS = ['hq', 'hq-branches', 'hq-staff', 'hq-customers'];
 
 export const STAFF_ALLOWED_PAGES = [
   'billing',
@@ -71,6 +82,7 @@ export const STAFF_ALLOWED_PAGES = [
   'profile',
 ];
 
+export const MAIN_ADMIN_TAB_KEYS = ['hq', 'hq-branches', 'hq-staff', 'hq-customers'];
 export const ADMIN_TAB_KEYS = ['dashboard', 'billing', 'products', 'ledger'];
 export const STAFF_TAB_KEYS = ['billing', 'invoices', 'products', 'imei'];
 
@@ -79,6 +91,8 @@ export function getNavItemByKey(key) {
 }
 
 export function canAccessPage(role, key) {
+  if (role === 'MainAdmin') return true;
+  if (HQ_KEYS.includes(key)) return false;
   if (role === 'Admin') return true;
   return STAFF_ALLOWED_PAGES.includes(key);
 }

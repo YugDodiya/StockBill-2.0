@@ -16,7 +16,7 @@ function ProductsPage({
   onImportProducts,
   onLoadStarterProducts,
 }) {
-  const isAdmin = user.role === 'Admin';
+  const isAdmin = user.role !== 'Staff';
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('All');
   const [importOpen, setImportOpen] = useState(false);
