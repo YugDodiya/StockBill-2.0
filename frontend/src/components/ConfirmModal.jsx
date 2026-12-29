@@ -1,4 +1,8 @@
-// Reusable confirmation modal (e.g. cancelling a bill or deleting a staff account).
+import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
+
+// Reusable confirmation modal rendered directly into document.body via createPortal
+// so it always appears centered on the visible screen.
 function ConfirmModal({
   isOpen,
   title,
@@ -8,19 +12,29 @@ function ConfirmModal({
   onConfirm,
   onCancel,
 }) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div className="scrim noprint" onClick={onCancel}>
       <div
         className="modal"
         role="alertdialog"
         aria-label={title}
+        aria-modal="true"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 style={{ fontSize: 18 }}>{title}</h2>
-        <p className="mute">{message}</p>
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+        <h2 style={{ fontSize: 20 }}>{title}</h2>
+        <p className="mute small">{message}</p>
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
           <button type="button" className="btn" onClick={onCancel}>
             {cancelLabel}
           </button>
@@ -29,7 +43,8 @@ function ConfirmModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

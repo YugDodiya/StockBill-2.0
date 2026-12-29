@@ -1,4 +1,8 @@
-// Centered responsive form modal used across the app whenever adding or editing items, people, or settings.
+import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
+
+// Centered responsive form modal rendered directly into document.body via createPortal.
+// This guarantees the form ALWAYS opens dead-center on screen regardless of page height or scroll position.
 function Drawer({
   isOpen,
   title,
@@ -10,21 +14,55 @@ function Drawer({
   onSave,
   onClose,
 }) {
+  // Lock background page scroll while modal is open and close on Escape.
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    function handleEsc(e) {
+      if (e.key === 'Escape') onClose();
+    }
+    document.addEventListener('keydown', handleEsc);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const isSingleColumn = fields.length <= 2;
+
+  // Span an odd trailing field across both columns for a clean balanced layout.
+  let spanCount = 0;
+  const computedFields = fields.map((f) => {
+    const isFull = Boolean(isSingleColumn || f.full);
+    if (isFull) {
+      spanCount = 0;
+      return { ...f, computedFull: true };
+    }
+    spanCount += 1;
+    return { ...f, computedFull: false };
+  });
+
+  if (!isSingleColumn && spanCount % 2 === 1) {
+    computedFields[computedFields.length - 1].computedFull = true;
+  }
 
   function handleSubmit(e) {
     e.preventDefault();
     onSave();
   }
 
-  return (
+  return createPortal(
     <div className="scrim noprint" onClick={onClose}>
       <form
-        className="form-modal"
+        className={`form-modal ${isSingleColumn ? 'narrow' : ''}`.trim()}
         role="dialog"
         aria-label={title}
+        aria-modal="true"
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
       >
@@ -41,12 +79,12 @@ function Drawer({
         </div>
 
         <div className={isSingleColumn ? 'form-modal-body single' : 'form-modal-body'}>
-          {fields.map((field) => (
+          {computedFields.map((field) => (
             <label
               key={field.name}
-              className={`small field-label ${field.full ? 'full' : ''}`.trim()}
+              className={`field-label ${field.computedFull ? 'full' : ''}`.trim()}
             >
-              {field.label}
+              <span>{field.label}</span>
               {field.options ? (
                 <select
                   value={values[field.name] ?? ''}
@@ -85,7 +123,8 @@ function Drawer({
           </button>
         </div>
       </form>
-    </div>
+    </div>,
+    document.body
   );
 }
 

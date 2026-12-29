@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import Logo from '../components/Logo';
 
-// Split-screen Sign in & Register branch page.
-// Demo admin and demo staff buttons have been removed — all users sign in with registered email & password.
+// Split-screen Sign in & Register page (clean 2-column register form, no extra scrollbars).
 function LoginPage({ onLogin, onRegister, error, clearError, theme, onToggleTheme }) {
   const [mode, setMode] = useState('login'); // 'login' | 'register'
 
@@ -89,7 +88,7 @@ function LoginPage({ onLogin, onRegister, error, clearError, theme, onToggleThem
           </p>
         </div>
 
-        <p className="small" style={{ color: '#BBD6DB' }}>
+        <p className="small" style={{ color: '#C7D2FE' }}>
           Multi-branch Inventory and GST Billing System.
         </p>
       </section>
@@ -104,12 +103,13 @@ function LoginPage({ onLogin, onRegister, error, clearError, theme, onToggleThem
             {theme === 'dark' ? 'Light mode' : 'Dark mode'}
           </button>
         )}
-        <div className="login-card fade">
+
+        <div className={`login-card fade ${mode === 'register' ? 'wide' : ''}`.trim()}>
           <Logo className="m-brand" />
 
           <div
             className="seg"
-            style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', marginBottom: 8 }}
+            style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', marginBottom: 4 }}
           >
             <button
               type="button"
@@ -130,61 +130,46 @@ function LoginPage({ onLogin, onRegister, error, clearError, theme, onToggleThem
           {mode === 'login' ? (
             <form
               onSubmit={handleLoginSubmit}
-              style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+              style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
             >
-              <h1>Sign in to StockBill</h1>
-              <p className="mute" style={{ marginBottom: 8 }}>
-                Enter your registered email and password.
-              </p>
+              <div>
+                <h1>Sign in to StockBill</h1>
+                <p className="mute small" style={{ marginTop: 4 }}>
+                  Enter your registered email and password.
+                </p>
+              </div>
 
-              <label htmlFor="em" className="small">
-                Email (Login ID)
+              <label htmlFor="em" className="field-label">
+                <span>Email (Login ID)</span>
+                <input
+                  id="em"
+                  type="email"
+                  autoComplete="username"
+                  placeholder="you@shop.com"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setLocalError('');
+                    if (clearError) clearError();
+                  }}
+                />
               </label>
-              <input
-                id="em"
-                type="email"
-                autoComplete="username"
-                placeholder="you@shop.com"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  setLocalError('');
-                  if (clearError) clearError();
-                }}
-              />
 
-              <label htmlFor="pw" className="small">
-                Password
+              <label htmlFor="pw" className="field-label">
+                <span>Password</span>
+                <input
+                  id="pw"
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setLocalError('');
+                    if (clearError) clearError();
+                  }}
+                />
               </label>
-              <input
-                id="pw"
-                type="password"
-                autoComplete="current-password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  setLocalError('');
-                  if (clearError) clearError();
-                }}
-              />
-
-              {accountType === 'BranchAdmin' && (
-                <label
-                  htmlFor="reg-sample"
-                  className="small"
-                  style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}
-                >
-                  <input
-                    id="reg-sample"
-                    type="checkbox"
-                    checked={loadSampleProducts}
-                    onChange={(e) => setLoadSampleProducts(e.target.checked)}
-                    style={{ width: 18, minHeight: 18, margin: 0 }}
-                  />
-                  Load 24 starter mobile &amp; accessories products
-                </label>
-              )}
 
               {displayError && (
                 <div className="alert" role="alert">
@@ -192,11 +177,11 @@ function LoginPage({ onLogin, onRegister, error, clearError, theme, onToggleThem
                 </div>
               )}
 
-              <button type="submit" className="btn pri" style={{ marginTop: 8 }}>
+              <button type="submit" className="btn pri" style={{ marginTop: 4 }}>
                 Sign in
               </button>
 
-              <p className="small mute" style={{ textAlign: 'center', marginTop: 8 }}>
+              <p className="small mute" style={{ textAlign: 'center', marginTop: 4 }}>
                 New shop or branch?{' '}
                 <button
                   type="button"
@@ -216,18 +201,20 @@ function LoginPage({ onLogin, onRegister, error, clearError, theme, onToggleThem
           ) : (
             <form
               onSubmit={handleRegisterSubmit}
-              style={{ display: 'flex', flexDirection: 'column', gap: 9 }}
+              style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
             >
-              <h1>
-                {accountType === 'MainAdmin'
-                  ? 'Register Main Admin'
-                  : 'Register branch'}
-              </h1>
-              <p className="mute small" style={{ marginBottom: 6 }}>
-                {accountType === 'MainAdmin'
-                  ? 'Owner account that can monitor ALL shops, stock, sales, udhar & staff work.'
-                  : 'Create a new isolated branch with an Admin account.'}
-              </p>
+              <div>
+                <h1>
+                  {accountType === 'MainAdmin'
+                    ? 'Register Main Admin'
+                    : 'Register branch'}
+                </h1>
+                <p className="mute small" style={{ marginTop: 4 }}>
+                  {accountType === 'MainAdmin'
+                    ? 'Owner account that monitors ALL shops, stock, sales, udhar & staff work.'
+                    : 'Create a new isolated branch with an Admin account.'}
+                </p>
+              </div>
 
               <div className="seg" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
                 <button
@@ -252,90 +239,94 @@ function LoginPage({ onLogin, onRegister, error, clearError, theme, onToggleThem
                 </button>
               </div>
 
-              {accountType === 'BranchAdmin' && (
-                <>
-                  <label htmlFor="reg-shop" className="small">
-                    Shop / branch name
-                  </label>
+              <div className="reg-grid">
+                {accountType === 'BranchAdmin' && (
+                  <>
+                    <label htmlFor="reg-shop" className="field-label">
+                      <span>Shop / branch name</span>
+                      <input
+                        id="reg-shop"
+                        placeholder="e.g. Vadodara Main"
+                        value={shopName}
+                        onChange={(e) => setShopName(e.target.value)}
+                      />
+                    </label>
+
+                    <label htmlFor="reg-addr" className="field-label">
+                      <span>Address (optional)</span>
+                      <input
+                        id="reg-addr"
+                        placeholder="Street, city, state"
+                        value={address}
+                        onChange={(e) => setAddress(e.target.value)}
+                      />
+                    </label>
+                  </>
+                )}
+
+                <label htmlFor="reg-name" className="field-label">
+                  <span>
+                    {accountType === 'MainAdmin' ? 'Owner full name' : 'Admin full name'}
+                  </span>
                   <input
-                    id="reg-shop"
-                    placeholder="e.g. Vadodara Main Branch"
-                    value={shopName}
-                    onChange={(e) => setShopName(e.target.value)}
+                    id="reg-name"
+                    placeholder="Your name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
                   />
+                </label>
 
-                  <label htmlFor="reg-addr" className="small">
-                    Branch address (optional)
-                  </label>
+                <label htmlFor="reg-email" className="field-label">
+                  <span>Email (Login ID)</span>
                   <input
-                    id="reg-addr"
-                    placeholder="Street, city, state"
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
+                    id="reg-email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="owner@shop.com"
+                    value={regEmail}
+                    onChange={(e) => setRegEmail(e.target.value)}
                   />
-                </>
-              )}
+                </label>
 
-              <label htmlFor="reg-name" className="small">
-                {accountType === 'MainAdmin' ? 'Owner full name' : 'Admin full name'}
-              </label>
-              <input
-                id="reg-name"
-                placeholder="Your name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
+                <label htmlFor="reg-pw" className="field-label">
+                  <span>Password (min 6)</span>
+                  <input
+                    id="reg-pw"
+                    type="password"
+                    autoComplete="new-password"
+                    placeholder="Create password"
+                    value={regPassword}
+                    onChange={(e) => setRegPassword(e.target.value)}
+                  />
+                </label>
 
-              <label htmlFor="reg-email" className="small">
-                Email (Login ID)
-              </label>
-              <input
-                id="reg-email"
-                type="email"
-                autoComplete="email"
-                placeholder="owner@shop.com"
-                value={regEmail}
-                onChange={(e) => setRegEmail(e.target.value)}
-              />
-
-              <label htmlFor="reg-pw" className="small">
-                Password (min 6 characters)
-              </label>
-              <input
-                id="reg-pw"
-                type="password"
-                autoComplete="new-password"
-                placeholder="Create a password"
-                value={regPassword}
-                onChange={(e) => setRegPassword(e.target.value)}
-              />
-
-              <label htmlFor="reg-pw2" className="small">
-                Confirm password
-              </label>
-              <input
-                id="reg-pw2"
-                type="password"
-                autoComplete="new-password"
-                placeholder="Re-enter password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
+                <label htmlFor="reg-pw2" className="field-label">
+                  <span>Confirm password</span>
+                  <input
+                    id="reg-pw2"
+                    type="password"
+                    autoComplete="new-password"
+                    placeholder="Re-enter password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                  />
+                </label>
+              </div>
 
               {accountType === 'BranchAdmin' && (
                 <label
                   htmlFor="reg-sample"
                   className="small"
-                  style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}
                 >
                   <input
                     id="reg-sample"
                     type="checkbox"
                     checked={loadSampleProducts}
                     onChange={(e) => setLoadSampleProducts(e.target.checked)}
-                    style={{ width: 18, minHeight: 18, margin: 0 }}
+                    style={{ width: 18, minHeight: 18, margin: 0, flex: 'none' }}
                   />
-                  Load 24 starter mobile &amp; accessories products
+                  <span>Load 24 starter mobile &amp; accessories products</span>
                 </label>
               )}
 
@@ -345,13 +336,13 @@ function LoginPage({ onLogin, onRegister, error, clearError, theme, onToggleThem
                 </div>
               )}
 
-              <button type="submit" className="btn pri" style={{ marginTop: 8 }}>
+              <button type="submit" className="btn pri" style={{ marginTop: 4 }}>
                 {accountType === 'MainAdmin'
                   ? 'Create Main Admin & sign in'
                   : 'Create branch & sign in'}
               </button>
 
-              <p className="small mute" style={{ textAlign: 'center', marginTop: 6 }}>
+              <p className="small mute" style={{ textAlign: 'center', marginTop: 2 }}>
                 Already have an account?{' '}
                 <button
                   type="button"

@@ -340,9 +340,9 @@ kbd {
   background: var(--sunken);
 }
 
-/* Smooth entrance animations */
+/* Smooth entrance animations (do NOT keep transform after ending so position:fixed never traps) */
 .fade {
-  animation: pageEnter 0.36s var(--ease) both;
+  animation: pageEnter 0.32s var(--ease);
 }
 
 @keyframes pageEnter {
@@ -352,7 +352,7 @@ kbd {
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
