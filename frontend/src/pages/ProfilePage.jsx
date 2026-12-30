@@ -1,4 +1,5 @@
 import DataTable from '../components/DataTable';
+import { getRoleLabel } from '../data/navItems';
 
 // Signed-in user's account profile page showing their role and assigned branch.
 function ProfilePage({ user, shop }) {
@@ -6,7 +7,7 @@ function ProfilePage({ user, shop }) {
   const rows = [
     { key: 'name', cells: ['Name', user.name] },
     { key: 'email', cells: ['Email (Login ID)', user.email] },
-    { key: 'role', cells: ['Role', isMainAdmin ? 'Main Admin (All Branches)' : user.role] },
+    { key: 'role', cells: ['Role', isMainAdmin ? 'Main Admin (All Branches)' : getRoleLabel(user.role)] },
     {
       key: 'branch',
       cells: ['Branch / Shop', isMainAdmin ? 'All branches (HQ access)' : shop.name],

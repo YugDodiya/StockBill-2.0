@@ -83,7 +83,7 @@ function LoginPage({ onLogin, onRegister, error, clearError, theme, onToggleThem
         <div style={{ maxWidth: 440, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <h2>Billing and stock for every branch, isolated and secure.</h2>
           <p className="lead">
-            Register each shop branch with its own Admin and Staff accounts.
+            Register each shop branch with its own Manager and Staff accounts.
             Every branch sees only its own products, bills, customers, and reports.
           </p>
         </div>
@@ -212,7 +212,7 @@ function LoginPage({ onLogin, onRegister, error, clearError, theme, onToggleThem
                 <p className="mute small" style={{ marginTop: 4 }}>
                   {accountType === 'MainAdmin'
                     ? 'Owner account that monitors ALL shops, stock, sales, udhar & staff work.'
-                    : 'Create a new isolated branch with an Admin account.'}
+                    : 'Create a new isolated branch with a Manager account.'}
                 </p>
               </div>
 
@@ -266,7 +266,7 @@ function LoginPage({ onLogin, onRegister, error, clearError, theme, onToggleThem
 
                 <label htmlFor="reg-name" className="field-label">
                   <span>
-                    {accountType === 'MainAdmin' ? 'Owner full name' : 'Admin full name'}
+                    {accountType === 'MainAdmin' ? 'Owner full name' : 'Manager full name'}
                   </span>
                   <input
                     id="reg-name"

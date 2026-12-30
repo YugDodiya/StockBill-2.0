@@ -36,7 +36,7 @@ import {
   createNewBranch,
   createStarterProducts,
 } from './data/demoData';
-import { HQ_KEYS, canAccessPage } from './data/navItems';
+import { HQ_KEYS, canAccessPage, getRoleLabel } from './data/navItems';
 import { getInvoiceDue, getNetItems, getToday } from './utils/billing';
 import { formatRupees, rupeesToPaise } from './utils/money';
 import {
@@ -381,7 +381,7 @@ function App() {
       return;
     }
     if (!account.active) {
-      setLoginError('This account is inactive. Contact your branch Admin.');
+      setLoginError('This account is inactive. Contact your branch Manager.');
       return;
     }
     if (account.password !== pass) {
@@ -404,6 +404,19 @@ function App() {
   // --- Products & Categories (branch-scoped) ---
   function handleSaveProduct(editingId, data) {
     if (!branchId) return;
+
+    // Automatically add a newly created category to this branch when entered inside the product form.
+    const catExists = branchCats.some(
+      (c) => c.toLowerCase() === data.cat.toLowerCase()
+    );
+    if (!catExists && data.cat) {
+      setBranches((prev) =>
+        prev.map((b) =>
+          b.id === branchId ? { ...b, cats: [...b.cats, data.cat] } : b
+        )
+      );
+    }
+
     if (editingId) {
       setProducts((prev) =>
         prev.map((p) =>
@@ -433,7 +446,12 @@ function App() {
         },
       ]);
     }
-    setToast('Product saved.');
+
+    setToast(
+      catExists
+        ? 'Product saved.'
+        : `Product saved in new category "${data.cat}".`
+    );
   }
 
   function handleToggleProduct(id) {
@@ -734,27 +752,46 @@ function App() {
     setToast('Payment received.');
   }
 
-  function handleReturnItem(invNo, lineIndex, qty, reason) {
-    const inv = branchInvoices.find((i) => i.no === invNo);
+  function handleReturnItem(
+    invNo,
+    lineIndex,
+    qty,
+    reason,
+    customRefundPaise,
+    targetBranchId
+  ) {
+    const activeBId = targetBranchId || branchId;
+    const inv = invoices.find((i) => i.no === invNo && i.branchId === activeBId);
     if (!inv) return;
     const line = inv.items[lineIndex];
     const returnedBefore = line.ret || 0;
     const grossSub = inv.items.reduce((sum, l) => sum + l.price * l.qty, 0);
     const factor = grossSub > 0 ? inv.total / grossSub : 0;
     const amount = Math.round(qty * line.price * factor);
-    const refund = Math.max(0, amount - getInvoiceDue(inv));
+    const suggestedRefund = Math.max(0, amount - getInvoiceDue(inv));
+    const rawRefund =
+      typeof customRefundPaise === 'number' && !Number.isNaN(customRefundPaise)
+        ? customRefundPaise
+        : suggestedRefund;
+    const refund = Math.max(0, Math.min(rawRefund, inv.paid));
 
-    const product = branchProducts.find((p) => p.id === line.id);
+    const product = products.find(
+      (p) => p.id === line.id && p.branchId === activeBId
+    );
     const afterStock = (product ? product.stock : 0) + qty;
+    const doneBy =
+      user.role === 'MainAdmin' ? `${user.name} (Main Admin)` : user.name;
 
     setProducts((prev) =>
       prev.map((p) =>
-        p.id === line.id && p.branchId === branchId ? { ...p, stock: afterStock } : p
+        p.id === line.id && p.branchId === activeBId
+          ? { ...p, stock: afterStock }
+          : p
       )
     );
     setInvoices((prev) =>
       prev.map((i) =>
-        i.no !== invNo || i.branchId !== branchId
+        i.no !== invNo || i.branchId !== activeBId
           ? i
           : {
               ...i,
@@ -767,18 +804,29 @@ function App() {
       )
     );
     setReturns((prev) => [
-      { branchId, date: getToday(), no: invNo, product: line.name, qty, amount, refund, reason },
+      {
+        branchId: activeBId,
+        date: getToday(),
+        no: invNo,
+        product: line.name,
+        qty,
+        amount,
+        refund,
+        reason,
+        by: doneBy,
+        byUserId: user.id,
+      },
       ...prev,
     ]);
     setHistory((prev) => [
       {
-        branchId,
+        branchId: activeBId,
         date: getToday(),
         product: line.name,
         type: 'RETURN',
         change: qty,
         after: afterStock,
-        by: user.name,
+        by: doneBy,
         byUserId: user.id,
         note: invNo,
       },
@@ -795,7 +843,7 @@ function App() {
 
   function handleAddStaff({ name, email, role, password }) {
     if (!user || user.role === 'Staff' || !branchId) {
-      return { error: 'Only branch Admin or Main Admin can add accounts.' };
+      return { error: 'Only branch Manager or Main Admin can add accounts.' };
     }
     const cleanEmail = email.trim().toLowerCase();
     // Always read latest saved users too, so cross-tab duplicates are prevented safely.
@@ -815,7 +863,7 @@ function App() {
     };
 
     setUsers((prev) => [...prev, newAccount]);
-    setToast(`${role} account created for ${activeShop.name}.`);
+    setToast(`${getRoleLabel(role)} account created for ${activeShop.name}.`);
     return { ok: true };
   }
 
@@ -1018,8 +1066,10 @@ function App() {
             <ProtectedPage user={user} shop={activeShop} pageKey="invoices" layoutProps={layoutProps}>
               <InvoicesPage
                 user={user}
-                invoices={branchInvoices}
+                invoices={isMainAdmin ? invoices : branchInvoices}
                 shop={activeShop}
+                branches={branches}
+                onSelectBranch={(id) => setSelectedBranchId(id)}
               />
             </ProtectedPage>
           }
@@ -1158,8 +1208,11 @@ function App() {
           element={
             <ProtectedPage user={user} shop={activeShop} pageKey="returns" layoutProps={layoutProps}>
               <ReturnsPage
-                invoices={branchInvoices}
-                returns={branchReturns}
+                user={user}
+                shop={activeShop}
+                branches={branches}
+                invoices={isMainAdmin ? invoices : branchInvoices}
+                returns={isMainAdmin ? returns : branchReturns}
                 onReturnItem={handleReturnItem}
               />
             </ProtectedPage>

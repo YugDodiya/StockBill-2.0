@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import DataTable from '../components/DataTable';
 import Drawer from '../components/Drawer';
 import ConfirmModal from '../components/ConfirmModal';
+import { getRoleLabel } from '../data/navItems';
 import { formatRupees } from '../utils/money';
 import { getInvoiceDue, getMonthStart, getToday, sumSales } from '../utils/billing';
 
@@ -127,7 +128,7 @@ function HqBranchesPage({
       cells: [
         { text: u.name, bold: true },
         u.email,
-        u.role,
+        getRoleLabel(u.role),
         String(bills.length),
         formatRupees(sumSales(bills)),
         u.active
@@ -259,7 +260,7 @@ function HqBranchesPage({
         <div className="card kpi">
           <span className="small mute">Customers</span>
           <strong>{bCustomers.length}</strong>
-          <span className="small mute">{bStaff.length} staff/admins</span>
+          <span className="small mute">{bStaff.length} staff/managers</span>
         </div>
 
         <div className="card kpi">
@@ -280,7 +281,7 @@ function HqBranchesPage({
         />
 
         <DataTable
-          title={`Staff & Admins work (${bStaff.length})`}
+          title={`Staff & Managers work (${bStaff.length})`}
           headers={['Name', 'Email', 'Role', 'Bills', 'Sales', 'Status']}
           rows={staffRows}
           emptyText="No staff accounts added in this branch."

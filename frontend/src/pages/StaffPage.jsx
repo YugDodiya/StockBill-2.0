@@ -2,6 +2,7 @@ import { useState } from 'react';
 import DataTable from '../components/DataTable';
 import Drawer from '../components/Drawer';
 import ConfirmModal from '../components/ConfirmModal';
+import { getRoleLabel } from '../data/navItems';
 
 // Branch-scoped account management.
 // Receives ONLY this branch's accounts (`staff`), never other branches' users.
@@ -73,7 +74,7 @@ function StaffPage({
       cells: [
         { text: isSelf ? `${u.name} (You)` : u.name, bold: true },
         u.email,
-        u.role,
+        getRoleLabel(u.role),
         u.active
           ? { text: 'Active', color: 'var(--good)' }
           : { text: 'Inactive', color: 'var(--bad)' },
@@ -86,7 +87,7 @@ function StaffPage({
     <div className="fade" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div className="head">
         <div>
-          <h1>Staff &amp; Admins</h1>
+          <h1>Staff &amp; Managers</h1>
           <p className="mute small">
             Accounts for branch: <b>{shop.name}</b>
           </p>
@@ -114,7 +115,7 @@ function StaffPage({
             label: 'Role',
             options: [
               { value: 'Staff', label: 'Staff' },
-              { value: 'Admin', label: 'Admin' },
+              { value: 'Admin', label: 'Manager' },
             ],
           },
           {
@@ -135,7 +136,7 @@ function StaffPage({
         title={deleteTarget ? `Delete account ${deleteTarget.name}?` : ''}
         message={
           deleteTarget
-            ? `${deleteTarget.email} (${deleteTarget.role}) will be permanently removed from ${shop.name} and can no longer sign in. This cannot be undone.`
+            ? `${deleteTarget.email} (${getRoleLabel(deleteTarget.role)}) will be permanently removed from ${shop.name} and can no longer sign in. This cannot be undone.`
             : ''
         }
         confirmLabel="Delete account"

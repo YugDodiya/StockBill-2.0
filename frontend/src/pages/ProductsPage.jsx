@@ -37,7 +37,8 @@ function ProductsPage({
     setValues({
       name: '',
       sku: '',
-      cat: cats[0] || '',
+      cat: cats[0] || '__NEW__',
+      newCat: '',
       cost: '',
       price: '',
       stock: '0',
@@ -53,6 +54,7 @@ function ProductsPage({
       name: product.name,
       sku: product.sku,
       cat: product.cat,
+      newCat: '',
       cost: paiseToInput(product.cost),
       price: paiseToInput(product.price),
       stock: String(product.stock),
@@ -67,6 +69,21 @@ function ProductsPage({
     if (!values.name.trim() || !values.sku.trim()) {
       return setFormError('Name and SKU are required.');
     }
+
+    let finalCat = values.cat;
+    if (values.cat === '__NEW__') {
+      const typedCat = (values.newCat || '').trim();
+      if (!typedCat) {
+        return setFormError('Enter a new category name (e.g. Gaming).');
+      }
+      // Reuse existing spelling if the user typed an existing category in different case.
+      const existing = cats.find((c) => c.toLowerCase() === typedCat.toLowerCase());
+      finalCat = existing || typedCat;
+    }
+    if (!finalCat) {
+      return setFormError('Please select or create a category.');
+    }
+
     const duplicate = products.some(
       (p) => p.sku.toLowerCase() === values.sku.trim().toLowerCase() && p.id !== editingId
     );
@@ -80,7 +97,7 @@ function ProductsPage({
     onSaveProduct(editingId, {
       name: values.name.trim(),
       sku: values.sku.trim(),
-      cat: values.cat,
+      cat: finalCat,
       cost: rupeesToPaise(values.cost),
       price: rupeesToPaise(values.price),
       stock: Math.floor(Number(values.stock)),
@@ -90,13 +107,25 @@ function ProductsPage({
   }
 
   const fields = [
-    { name: 'name', label: 'Product name' },
-    { name: 'sku', label: 'SKU' },
+    { name: 'name', label: 'Product name', placeholder: 'e.g. Gaming Finger Band' },
+    { name: 'sku', label: 'SKU', placeholder: 'e.g. GMG-FB1' },
     {
       name: 'cat',
       label: 'Category',
-      options: cats.map((c) => ({ value: c, label: c })),
+      options: [
+        ...cats.map((c) => ({ value: c, label: c })),
+        { value: '__NEW__', label: '+ Create new category...' },
+      ],
     },
+    ...(values.cat === '__NEW__'
+      ? [
+          {
+            name: 'newCat',
+            label: 'New category name',
+            placeholder: 'e.g. Gaming',
+          },
+        ]
+      : []),
     { name: 'cost', label: 'Purchase price (₹)' },
     { name: 'price', label: 'Selling price with GST (₹)' },
     ...(editingId ? [] : [{ name: 'stock', label: 'Opening stock' }]),
@@ -226,7 +255,14 @@ function ProductsPage({
         title={editingId ? 'Edit product' : 'Product'}
         fields={fields}
         values={values}
-        onChange={(name, val) => setValues({ ...values, [name]: val })}
+        onChange={(name, val) => {
+          setFormError('');
+          setValues((prev) =>
+            name === 'cat' && val !== '__NEW__'
+              ? { ...prev, cat: val, newCat: '' }
+              : { ...prev, [name]: val }
+          );
+        }}
         error={formError}
         onSave={handleSave}
         onClose={() => setDrawerOpen(false)}

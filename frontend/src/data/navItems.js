@@ -96,3 +96,10 @@ export function canAccessPage(role, key) {
   if (role === 'Admin') return true;
   return STAFF_ALLOWED_PAGES.includes(key);
 }
+
+// Display label for roles (keeps internal 'Admin' key so saved accounts keep working).
+export function getRoleLabel(role) {
+  if (role === 'MainAdmin') return 'Main Admin';
+  if (role === 'Admin') return 'Manager';
+  return 'Staff';
+}

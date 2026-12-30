@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { formatReadableDate, getToday } from '../utils/billing';
 
 // Sticky top bar with page search, branch switcher (MainAdmin) / active branch label,
@@ -14,8 +14,10 @@ function Header({
   onToggleTheme,
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const todayLabel = formatReadableDate(getToday());
   const isMainAdmin = user && user.role === 'MainAdmin';
+  const isBillingPage = location.pathname === '/billing';
 
   return (
     <header className="top">
@@ -57,7 +59,7 @@ function Header({
         {theme === 'dark' ? 'Light mode' : 'Dark mode'}
       </button>
 
-      {shop && (
+      {shop && !isBillingPage && (
         <button
           type="button"
           className="btn pri hide-s"

@@ -1,7 +1,18 @@
+import { useEffect } from 'react';
 import Icon from './Icon';
 
-// Small confirmation banner shown at the bottom-right after saving changes.
+// Confirmation toast shown at the bottom-right. Auto-hides after 3.5 seconds.
 function Toast({ message, onClose }) {
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => {
+      onClose();
+    }, 3500);
+    return () => clearTimeout(timer);
+    // Only restart the timer when a new message appears.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [message]);
+
   if (!message) return null;
 
   return (

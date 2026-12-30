@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import DataTable from '../components/DataTable';
 import { HorizontalBarChart } from '../components/Charts';
+import { getRoleLabel } from '../data/navItems';
 import { formatRupees } from '../utils/money';
 import { getInvoiceDue, getToday, sumSales } from '../utils/billing';
 
@@ -82,7 +83,7 @@ function HqStaffActivityPage({
       cells: [
         { text: s.user.name, bold: true },
         s.branchName,
-        s.user.role,
+        getRoleLabel(s.user.role),
         String(s.billsCount),
         String(s.todayBills),
         formatRupees(s.totalSales),
@@ -127,7 +128,7 @@ function HqStaffActivityPage({
         <div>
           <h1>Staff Work Report</h1>
           <p className="mute small">
-            See every Admin &amp; Staff member&apos;s bills, sales, stock actions, and returns across all shops
+            See every Manager &amp; Staff member&apos;s bills, sales, stock actions, and returns across all shops
           </p>
         </div>
       </div>
@@ -163,7 +164,7 @@ function HqStaffActivityPage({
       {/* Summary KPIs */}
       <div className="kpis">
         <div className="card kpi">
-          <span className="small mute">Total staff &amp; admins</span>
+          <span className="small mute">Total staff &amp; managers</span>
           <strong>{staffList.length}</strong>
           <span className="small mute">
             Active: {staffList.filter((u) => u.active).length}
@@ -230,7 +231,7 @@ function HqStaffActivityPage({
           'Status',
         ]}
         rows={staffRows}
-        emptyText="No staff or branch admins found."
+        emptyText="No staff or branch managers found."
       />
 
       {/* Activity filter chips */}
@@ -251,7 +252,7 @@ function HqStaffActivityPage({
         title={`All branches activity log (${activityRows.length})`}
         headers={['Date', 'Branch', 'Done by', 'Action', 'Product', 'Qty change', 'Note']}
         rows={activityRows}
-        emptyText="Work done by staff and admins will appear here live."
+        emptyText="Work done by staff and managers will appear here live."
       />
     </div>
   );

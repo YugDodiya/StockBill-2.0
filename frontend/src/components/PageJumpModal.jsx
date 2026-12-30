@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { NAV_ITEMS, canAccessPage } from '../data/navItems';
+import { NAV_ITEMS, canAccessPage, getRoleLabel } from '../data/navItems';
 
 // Quick page switcher modal opened by "Search pages", Ctrl+K, or mobile "More".
 function PageJumpModal({ isOpen, user, onClose, onLogout }) {
@@ -78,7 +78,7 @@ function PageJumpModal({ isOpen, user, onClose, onLogout }) {
 
         <div className="modal-foot">
           <span className="small mute">
-            Signed in as {user.name}, {user.role}
+            Signed in as {user.name}, {getRoleLabel(user.role)}
           </span>
           <button type="button" className="btn sm" onClick={onLogout}>
             Log out

@@ -1,12 +1,12 @@
 import { NavLink } from 'react-router-dom';
 import Logo from './Logo';
 import Icon from './Icon';
-import { NAV_GROUPS, canAccessPage, getNavItemByKey } from '../data/navItems';
+import { NAV_GROUPS, canAccessPage, getNavItemByKey, getRoleLabel } from '../data/navItems';
 
 // Sticky left sidebar shown on desktop screens (> 860px).
-// Shows Main Admin HQ section ONLY for MainAdmin, and hides Admin-only pages for Staff.
+// Shows Main Admin HQ section ONLY for MainAdmin, and hides Manager-only pages for Staff.
 function Sidebar({ user, shop, onLogout }) {
-  const roleLabel = user.role === 'MainAdmin' ? 'Main Admin' : user.role;
+  const roleLabel = getRoleLabel(user.role);
   const branchLabel =
     user.role === 'MainAdmin'
       ? shop
