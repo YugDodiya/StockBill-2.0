@@ -3,21 +3,20 @@ import DataTable from '../components/DataTable';
 import Drawer from '../components/Drawer';
 import { formatRupees, rupeesToPaise } from '../utils/money';
 
-// Purchases history and New purchase drawer (adds stock and updates product cost).
-function PurchasesPage({ purchases, suppliers, products, shop, onAddPurchase }) {
+// Purchases history and New purchase form.
+// Manager / Main Admin types the product name directly in a textbox (no product dropdown).
+function PurchasesPage({ purchases, suppliers, shop, onAddPurchase }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [values, setValues] = useState({});
   const [error, setError] = useState('');
 
-  const activeProducts = products.filter((p) => p.active);
-
   function openAdd() {
-    if (suppliers.length === 0 || activeProducts.length === 0) {
+    if (suppliers.length === 0) {
       return;
     }
     setValues({
       supplier: suppliers[0].name,
-      product: String(activeProducts[0].id),
+      productName: '',
       qty: '',
       cost: '',
     });
@@ -26,13 +25,17 @@ function PurchasesPage({ purchases, suppliers, products, shop, onAddPurchase }) 
   }
 
   function handleSave() {
+    const cleanName = (values.productName || '').trim();
+    if (!cleanName) {
+      return setError('Product name is required.');
+    }
     const qty = Number(values.qty);
     if (!Number.isInteger(qty) || qty < 1 || values.cost === '' || Number(values.cost) < 0) {
       return setError('Enter a valid quantity and cost.');
     }
     onAddPurchase({
       supplier: values.supplier,
-      productId: Number(values.product),
+      productName: cleanName,
       qty,
       costPaise: rupeesToPaise(values.cost),
     });
@@ -61,16 +64,16 @@ function PurchasesPage({ purchases, suppliers, products, shop, onAddPurchase }) 
         <button
           type="button"
           className="btn pri"
-          disabled={suppliers.length === 0 || activeProducts.length === 0}
+          disabled={suppliers.length === 0}
           onClick={openAdd}
         >
           + New purchase
         </button>
       </div>
 
-      {(suppliers.length === 0 || activeProducts.length === 0) && (
+      {suppliers.length === 0 && (
         <div className="alert" role="status">
-          Add at least one supplier and one active product before recording a purchase.
+          Add at least one supplier before recording a purchase.
         </div>
       )}
 
@@ -83,6 +86,7 @@ function PurchasesPage({ purchases, suppliers, products, shop, onAddPurchase }) 
       <Drawer
         isOpen={drawerOpen}
         title="New purchase"
+        subtitle="Enter the product name, quantity, and unit cost. Existing products update stock automatically."
         fields={[
           {
             name: 'supplier',
@@ -90,18 +94,18 @@ function PurchasesPage({ purchases, suppliers, products, shop, onAddPurchase }) 
             options: suppliers.map((s) => ({ value: s.name, label: s.name })),
           },
           {
-            name: 'product',
-            label: 'Product',
-            options: activeProducts.map((p) => ({
-              value: String(p.id),
-              label: p.name,
-            })),
+            name: 'productName',
+            label: 'Product name',
+            placeholder: 'Type product name (e.g. Tempered Glass)',
           },
           { name: 'qty', label: 'Quantity' },
           { name: 'cost', label: 'Unit cost (₹)' },
         ]}
         values={values}
-        onChange={(name, val) => setValues({ ...values, [name]: val })}
+        onChange={(name, val) => {
+          setError('');
+          setValues({ ...values, [name]: val });
+        }}
         error={error}
         onSave={handleSave}
         onClose={() => setDrawerOpen(false)}

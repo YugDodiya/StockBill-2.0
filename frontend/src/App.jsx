@@ -590,37 +590,65 @@ function App() {
     setToast('Saved.');
   }
 
-  function handleAddPurchase({ supplier, productId, qty, costPaise }) {
-    const product = branchProducts.find((p) => p.id === productId);
-    if (!product) return;
+  function handleAddPurchase({ supplier, productName, qty, costPaise }) {
+    const cleanName = String(productName || '').trim();
+    if (!cleanName) return;
 
-    const after = product.stock + qty;
-    setProducts((prev) =>
-      prev.map((p) =>
-        p.id === productId && p.branchId === branchId
-          ? { ...p, stock: after, cost: costPaise }
-          : p
-      )
+    const existing = branchProducts.find(
+      (p) => p.name.toLowerCase() === cleanName.toLowerCase()
     );
+
+    if (existing) {
+      const after = existing.stock + qty;
+      setProducts((prev) =>
+        prev.map((p) =>
+          p.id === existing.id && p.branchId === branchId
+            ? { ...p, stock: after, cost: costPaise }
+            : p
+        )
+      );
+      setPurchases((prev) => [
+        { branchId, date: getToday(), supplier, product: existing.name, qty, cost: costPaise },
+        ...prev,
+      ]);
+      setHistory((prev) => [
+        {
+          branchId,
+          date: getToday(),
+          product: existing.name,
+          type: 'PURCHASE',
+          change: qty,
+          after,
+          by: user.name,
+          byUserId: user.id,
+          note: supplier,
+        },
+        ...prev,
+      ]);
+      setToast('Purchase saved and stock updated.');
+      return;
+    }
+
+    // New/typed product name not yet in Products catalog: save purchase & log history cleanly.
     setPurchases((prev) => [
-      { branchId, date: getToday(), supplier, product: product.name, qty, cost: costPaise },
+      { branchId, date: getToday(), supplier, product: cleanName, qty, cost: costPaise },
       ...prev,
     ]);
     setHistory((prev) => [
       {
         branchId,
         date: getToday(),
-        product: product.name,
+        product: cleanName,
         type: 'PURCHASE',
         change: qty,
-        after,
+        after: qty,
         by: user.name,
         byUserId: user.id,
         note: supplier,
       },
       ...prev,
     ]);
-    setToast('Purchase saved and stock added.');
+    setToast('Purchase saved.');
   }
 
   // --- Billing & Invoices (branch-scoped) ---
