@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom';
+import Icon from './Icon';
 import { formatReadableDate, getToday } from '../utils/billing';
 
 // Sticky top bar with page search, branch switcher (MainAdmin) / active branch label,
@@ -55,8 +56,14 @@ function Header({
 
       <span className="date-pill hide-s">{todayLabel}</span>
 
-      <button type="button" className="btn ghost" onClick={onToggleTheme}>
-        {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+      <button
+        type="button"
+        className="btn ghost theme-icon-btn"
+        onClick={onToggleTheme}
+        aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+      >
+        <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={19} />
       </button>
 
       {shop && !isBillingPage && (

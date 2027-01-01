@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Icon from '../components/Icon';
 import Logo from '../components/Logo';
 
 // Split-screen Sign in & Register page (clean 2-column register form, no extra scrollbars).
@@ -97,10 +98,12 @@ function LoginPage({ onLogin, onRegister, error, clearError, theme, onToggleThem
         {onToggleTheme && (
           <button
             type="button"
-            className="btn sm ghost login-theme-btn"
+            className="btn ghost theme-icon-btn login-theme-btn"
             onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
           >
-            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={19} />
           </button>
         )}
 

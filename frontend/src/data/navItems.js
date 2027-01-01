@@ -25,6 +25,8 @@ export const ICON_PATHS = {
   more: 'M4 6h16M4 12h16M4 18h16',
   empty: 'M3 12h5l2 3h4l2-3h5M5 5h14l2 7v7H3v-7z',
   check: 'M5 13l4 4L19 7',
+  sun: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41',
+  moon: 'M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z',
 };
 
 // Category tile icons used on the Billing page.

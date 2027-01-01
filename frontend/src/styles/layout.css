@@ -207,6 +207,19 @@
   flex: 1;
 }
 
+.theme-icon-btn {
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
 /* Main page container */
 .page {
   width: 100%;
